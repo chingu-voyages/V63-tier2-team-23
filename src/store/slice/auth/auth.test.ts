@@ -8,7 +8,7 @@ import {
 import { makeStore } from "@/store";
 import { logIn, signUp, logOut } from "@/store/slice/auth/actions";
 
-const supabaseClient = {
+export const supabaseClient = {
   auth: {
     signInWithPassword: vi.fn(),
     signUp: vi.fn(),
@@ -16,7 +16,7 @@ const supabaseClient = {
   },
 } as unknown as SupabaseClient;
 
-const mockUser: User = {
+export const mockUser: User = {
   id: "11111111-1111-1111-1111-111111111111",
   aud: "authenticated",
   app_metadata: { provider: "email", providers: ["email"] },
@@ -25,7 +25,7 @@ const mockUser: User = {
   email: "example@email.com",
 };
 
-const mockSession: Session = {
+export const mockSession: Session = {
   access_token: "test-access-token",
   refresh_token: "test-refresh-token",
   expires_in: 3600,
@@ -129,6 +129,33 @@ describe("Auth Slice", () => {
       await store.dispatch(
         signUp({
           email: "example.com",
+          password: "password",
+        }),
+      );
+
+      expect(store.getState().auth).toEqual(expectedState);
+    });
+
+    it("sets the error to `user_already_exists` when I sign up with an existing email", async () => {
+      const expectedState = {
+        status: "unauthenticated",
+        user: null,
+        error: "user_already_exists",
+      };
+
+      vi.spyOn(supabaseClient.auth, "signUp").mockReturnValueOnce(
+        Promise.resolve({
+          data: {
+            session: null,
+            user: null,
+          },
+          error: "user_already_exists",
+        }),
+      );
+
+      await store.dispatch(
+        signUp({
+          email: "example@example.com",
           password: "password",
         }),
       );

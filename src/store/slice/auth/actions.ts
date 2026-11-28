@@ -7,8 +7,6 @@ type Credentials = {
   password: string;
 };
 
-// const { setAuthStatus } = authSlice.actions;
-
 type LoginThunkExtra = ThunkExtras & {
   rejectValue: AuthApiError["code"];
 };
@@ -46,9 +44,13 @@ export const signUp = createAsyncThunk<User, Credentials, ThunkExtras>(
         },
       },
       fulfillWithValue,
+      rejectWithValue,
     },
   ) => {
     const response = await signUp({ email, password });
+    if (response.error) {
+      return rejectWithValue(response.error.code);
+    }
 
     return fulfillWithValue(response.data.user!);
   },

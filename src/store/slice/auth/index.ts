@@ -48,6 +48,11 @@ const authSlice = createSlice({
         state.user = action.payload;
         state.error = null;
       })
+      .addCase(signUp.rejected, (state, action) => {
+        state.status = "unauthenticated";
+        state.error = action.payload;
+        state.user = null;
+      })
       .addCase(logOut.pending, (state) => {
         state.status = "loading";
         state.user = state.user;

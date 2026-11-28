@@ -149,7 +149,7 @@ describe("Auth Slice", () => {
             session: null,
             user: null,
           },
-          error: "user_already_exists",
+          error: new AuthApiError("User already exists", 400, "user_already_exists"),
         }),
       );
 

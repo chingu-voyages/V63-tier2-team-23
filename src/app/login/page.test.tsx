@@ -1,41 +1,56 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import LoginPage from "@/app/login/page";
 import { vi } from "vitest";
-import { mockUseAuth } from "@/libs/auth/mock/mockUseAuth";
+import { render as renderWithStoreProvider, createMockSupabaseClient } from "@/test/test-utils";
+import { AuthApiError, type AuthUser } from "@supabase/supabase-js";
+import { makeStore } from "@/store";
+import { logIn } from "@/store/slice/auth/actions";
+import { mockSession } from "@/store/slice/auth/auth.test";
 
-vi.mock("@/libs/auth/useAuth", () => ({
-  useAuth: vi.fn(),
-}));
+const mockUser = {
+  id: "11111111-1111-1111-1111-111111111111",
+  aud: "authenticated",
+  app_metadata: { provider: "email", providers: ["email"] },
+  user_metadata: {},
+  created_at: "2026-01-01T00:00:00Z",
+  email: "example@example.com",
+} satisfies AuthUser;
 
-const { push } = vi.hoisted(() => ({
-  push: vi.fn(),
+const { replace } = vi.hoisted(() => ({
+  replace: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
   useRouter: vi.fn().mockReturnValue({
-    push,
+    replace,
   }),
 }));
 
+let store: ReturnType<typeof makeStore>;
+let supabaseClient: ReturnType<typeof createMockSupabaseClient>;
+
+beforeEach(() => {
+  supabaseClient = createMockSupabaseClient();
+  store = makeStore(supabaseClient);
+  replace.mockClear();
+});
+
 describe("LoginPage", () => {
-  it("should redirect me to the events list page when I am already logged in", () => {
-    mockUseAuth({
-      signIn: vi.fn(),
-    });
+  it("should redirect me to the events list page when I am already logged in", async () => {
+    store.dispatch(
+      logIn.fulfilled(mockUser, "fulfilled", {
+        email: mockUser.email!,
+        password: "password",
+      }),
+    );
+    renderWithStoreProvider(<LoginPage />, { store });
 
-    render(<LoginPage />);
-
-    expect(push).toHaveBeenCalledWith("/events");
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/events"));
   });
 
   it("should show an inline error message when I submit an empty email or password field", async () => {
-    mockUseAuth({
-      session: null,
-      signOut: vi.fn(),
-    });
-
-    render(<LoginPage />);
+    renderWithStoreProvider(<LoginPage />, { store });
 
     const loginButton = screen.getByRole("button", {
       name: "Log in",
@@ -43,13 +58,8 @@ describe("LoginPage", () => {
 
     await userEvent.click(loginButton);
 
-    await waitFor(() => {
-      const emailErrorEl = screen.getByText("Enter your email address.");
-      const passwordErrorEl = screen.getByText("Enter your password.");
-
-      expect(emailErrorEl).toBeInTheDocument();
-      expect(passwordErrorEl).toBeInTheDocument();
-    });
+    expect(await screen.findByText("Enter your email address.")).toBeInTheDocument();
+    expect(await screen.findByText("Enter your password.")).toBeInTheDocument();
   });
 
   it("should show an error when I submit the form with invalid credentials", async () => {
@@ -57,18 +67,15 @@ describe("LoginPage", () => {
       email: "example@example.com",
       password: "incorrect password.",
     };
-    mockUseAuth({
-      session: null,
-      signIn: vi.fn().mockReturnValue({
-        data: {
-          session: null,
-          user: null,
-        },
-        error: "invalid_credentials",
-      }),
+    vi.mocked(supabaseClient.auth.signInWithPassword).mockResolvedValue({
+      data: {
+        session: null,
+        user: null,
+      },
+      error: new AuthApiError("Invalid login credentials", 400, "invalid_credentials"),
     });
 
-    render(<LoginPage />);
+    renderWithStoreProvider(<LoginPage />, { store });
 
     const emailField = screen.getByLabelText("Email *");
     const passwordField = screen.getByLabelText("Password *");
@@ -80,11 +87,8 @@ describe("LoginPage", () => {
     await userEvent.type(passwordField, credentials.password);
     await userEvent.click(loginButton);
 
-    await waitFor(() => {
-      const invalidCredErr = screen.getByText("Invalid email or password.");
-
-      expect(invalidCredErr).toBeInTheDocument();
-    });
+    expect(await screen.findByText("Invalid email or password.")).toBeInTheDocument();
+    expect(supabaseClient.auth.signInWithPassword).toHaveBeenCalledWith(credentials);
   });
 
   it("should redirect me to the Events List Page when I submit with a valid credentials", async () => {
@@ -92,18 +96,15 @@ describe("LoginPage", () => {
       email: "example@example.com",
       password: "password",
     };
-    mockUseAuth({
-      session: null,
-      signIn: vi.fn().mockReturnValue({
-        data: {
-          session: {},
-          user: {},
-        },
-        error: null,
-      }),
+    vi.mocked(supabaseClient.auth.signInWithPassword).mockResolvedValue({
+      data: {
+        session: mockSession,
+        user: mockUser,
+      },
+      error: null,
     });
 
-    render(<LoginPage />);
+    renderWithStoreProvider(<LoginPage />, { store });
 
     const emailField = screen.getByLabelText("Email *");
     const passwordField = screen.getByLabelText("Password *");
@@ -116,7 +117,8 @@ describe("LoginPage", () => {
     await userEvent.click(loginButton);
 
     await waitFor(() => {
-      expect(push).toHaveBeenCalledWith("/events");
+      expect(replace).toHaveBeenCalledWith("/events");
     });
+    expect(supabaseClient.auth.signInWithPassword).toHaveBeenCalledWith(credentials);
   });
 });

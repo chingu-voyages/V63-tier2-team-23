@@ -1,7 +1,7 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { AuthApiError, AuthUser as User } from "@supabase/supabase-js";
 import { type RootState } from "@/store";
-import { logIn, signUp, logOut } from "@/store/slice/auth/actions";
+import { initializeAuth, logIn, signUp, logOut } from "@/store/slice/auth/actions";
 
 type AuthStatus = "loading" | "unauthenticated" | "authenticated";
 
@@ -14,15 +14,35 @@ type AuthState = {
 const initialState: AuthState = {
   user: null,
   error: null,
-  status: "unauthenticated",
+  status: "loading",
 };
 
 const authSlice = createSlice({
   name: "auth",
   initialState: initialState,
-  reducers: {},
+  reducers: {
+    sessionChanged(state, action: PayloadAction<User | null>) {
+      state.user = action.payload;
+      state.status = action.payload ? "authenticated" : "unauthenticated";
+      state.error = null;
+    },
+  },
   extraReducers(builder) {
     builder
+      .addCase(initializeAuth.pending, (state) => {
+        state.status = "loading";
+        state.error = null;
+      })
+      .addCase(initializeAuth.fulfilled, (state, action) => {
+        state.status = action.payload ? "authenticated" : "unauthenticated";
+        state.user = action.payload;
+        state.error = null;
+      })
+      .addCase(initializeAuth.rejected, (state) => {
+        state.status = "unauthenticated";
+        state.user = null;
+        state.error = null;
+      })
       .addCase(logIn.pending, (state) => {
         state.status = "loading";
         state.user = null;
@@ -44,7 +64,7 @@ const authSlice = createSlice({
         state.user = null;
       })
       .addCase(signUp.fulfilled, (state, action) => {
-        state.status = "authenticated";
+        state.status = action.payload ? "authenticated" : "unauthenticated";
         state.user = action.payload;
         state.error = null;
       })
@@ -72,4 +92,5 @@ const authReducer = authSlice.reducer;
 const authSelector = (state: RootState) => state.auth;
 
 export { authReducer, authSelector };
+export const { sessionChanged } = authSlice.actions;
 //

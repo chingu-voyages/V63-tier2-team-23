@@ -3,9 +3,10 @@ import { waitFor, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { vi } from "vitest";
 import { render as renderWithStoreProvider, createMockSupabaseClient } from "@/test/test-utils";
-import { AuthApiError, type AuthUser } from "@supabase/supabase-js";
+import { AuthApiError, type AuthUser, type AuthSession } from "@supabase/supabase-js";
 import { makeStore } from "@/store";
 import { signUp } from "@/store/slice/auth/actions";
+import { sessionChanged } from "@/store/slice/auth";
 
 // const push = vi.fn();
 const replace = vi.fn();
@@ -18,6 +19,14 @@ const mockUser = {
   email: "example@example.com",
 } satisfies AuthUser;
 
+const mockSession = {
+  access_token: "test-access-token",
+  refresh_token: "test-refresh-token",
+  expires_in: 3600,
+  token_type: "bearer",
+  user: mockUser,
+} satisfies AuthSession;
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace }),
 }));
@@ -28,6 +37,7 @@ let supabaseClient: ReturnType<typeof createMockSupabaseClient>;
 beforeEach(() => {
   supabaseClient = createMockSupabaseClient();
   store = makeStore(supabaseClient);
+  store.dispatch(sessionChanged(null));
   replace.mockClear();
 });
 
@@ -151,7 +161,7 @@ describe("Sign Up", () => {
     };
     vi.mocked(supabaseClient.auth.signUp).mockResolvedValue({
       data: {
-        session: null,
+        session: mockSession,
         user: mockUser,
       },
       error: null,

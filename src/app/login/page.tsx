@@ -19,6 +19,7 @@ export default function LoginPage() {
 
   if (status === "authenticated") {
     replace("/events");
+    return null;
   }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {

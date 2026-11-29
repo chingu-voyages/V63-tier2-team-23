@@ -14,6 +14,7 @@ export default function EventListPage() {
 
   if (status === "unauthenticated") {
     router.push("/");
+    return null;
   }
 
   const handleLogout = async () => {

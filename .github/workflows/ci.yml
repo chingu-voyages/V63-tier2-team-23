@@ -1,4 +1,4 @@
-name: Tests
+name: Quality checks
 on: [pull_request, workflow_dispatch]
 
 jobs:

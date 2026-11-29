@@ -1,39 +1,23 @@
 "use client";
-
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/components/Button/Button";
-import Feedback from "@/components/Feedback/Feedback";
 import Text from "@/components/Text/Text";
-import { useAuth } from "@/libs/auth/useAuth";
+import type { AppDispatch } from "@/store";
+import { useSelector, useDispatch } from "react-redux";
+import { authSelector } from "@/store/slice/auth";
+import { logOut } from "@/store/slice/auth/actions";
 
 export default function EventListPage() {
-  const { signOut } = useAuth();
   const router = useRouter();
+  const { status } = useSelector(authSelector);
+  const appDispatch = useDispatch<AppDispatch>();
 
-  const [error, setError] = useState<string | null>(null);
-  const [isSigningOut, setIsSigningOut] = useState(false);
+  if (status === "unauthenticated") {
+    router.push("/");
+  }
 
   const handleLogout = async () => {
-    if (isSigningOut) return;
-
-    setError(null);
-    setIsSigningOut(true);
-
-    try {
-      const { error: signOutError } = await signOut();
-
-      if (signOutError) {
-        setError("Unable to log out. Please try again.");
-        return;
-      }
-
-      router.push("/login");
-    } catch {
-      setError("Unable to log out. Please try again.");
-    } finally {
-      setIsSigningOut(false);
-    }
+    appDispatch(logOut());
   };
 
   return (
@@ -53,10 +37,10 @@ export default function EventListPage() {
               variant="text"
               type="button"
               onClick={handleLogout}
-              disabled={isSigningOut}
+              disabled={status === "loading"}
               className="bg-transparent p-0! text-on-surface-variant disabled:opacity-60"
             >
-              {isSigningOut ? "Logging out..." : "Log out"}
+              {status === "loading" ? "Logging out..." : "Log out"}
             </Button>
           </nav>
         </div>
@@ -97,8 +81,6 @@ export default function EventListPage() {
               Create your first event
             </Button>
           </div>
-
-          {error && <Feedback type="error" message={error} role="alert" className="mt-4" />}
         </section>
       </main>
     </div>

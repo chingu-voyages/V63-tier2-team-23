@@ -55,6 +55,11 @@ export default function SignupPage() {
     }
   }, [error]);
 
+  if (status === "authenticated") {
+    replace("/events");
+    return null;
+  }
+
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
@@ -97,10 +102,6 @@ export default function SignupPage() {
     if (hasErrors) return;
 
     actionDispatch(signUp({ email: form.email as string, password: form.password }));
-  }
-
-  if (status === "authenticated") {
-    replace("/events");
   }
 
   return (

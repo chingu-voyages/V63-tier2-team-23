@@ -15,6 +15,8 @@ function createMockSupabaseClient(): SupabaseClient {
       signInWithPassword: vi.fn(),
       signUp: vi.fn(),
       signOut: vi.fn(),
+      getSession: vi.fn(),
+      onAuthStateChange: vi.fn(),
     },
   } as unknown as SupabaseClient;
 }

@@ -24,17 +24,24 @@ export const logIn = createAsyncThunk<User, Credentials, AuthThunkExtra>(
   },
 );
 
-export const signUp = createAsyncThunk<User, Credentials, AuthThunkExtra>(
+export const signUp = createAsyncThunk<User | null, Credentials, AuthThunkExtra>(
   "auth/signup",
   async ({ email, password }, { extra: { supabaseClient }, fulfillWithValue, rejectWithValue }) => {
-    console.log("Signing Up");
     const response: AuthResponse = await supabaseClient.auth.signUp({ email, password });
-    console.log(response);
     if (response.error) {
       return rejectWithValue(response.error.code);
     }
 
-    return fulfillWithValue(response.data.user!);
+    return fulfillWithValue(response.data.session ? response.data.user : null);
+  },
+);
+
+export const initializeAuth = createAsyncThunk<User | null, void, AuthThunkExtra>(
+  "auth/initialize",
+  async (_, { extra: { supabaseClient } }) => {
+    const { data } = await supabaseClient.auth.getSession();
+
+    return data.session?.user ?? null;
   },
 );
 

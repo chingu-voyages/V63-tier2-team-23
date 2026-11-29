@@ -13,6 +13,8 @@ export const supabaseClient = {
     signInWithPassword: vi.fn(),
     signUp: vi.fn(),
     signOut: vi.fn(),
+    getSession: vi.fn(),
+    onAuthStateChange: vi.fn(),
   },
 } as unknown as SupabaseClient;
 
@@ -46,7 +48,7 @@ describe("Auth Slice", () => {
 
   it("starts with an empty state", () => {
     expect(store.getState().auth).toEqual({
-      status: "unauthenticated",
+      status: "loading",
       user: null,
       error: null,
     });

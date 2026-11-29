@@ -6,6 +6,7 @@ import { render as renderWithStoreProvider, createMockSupabaseClient } from "@/t
 import { AuthApiError, type AuthUser } from "@supabase/supabase-js";
 import { makeStore } from "@/store";
 import { logIn } from "@/store/slice/auth/actions";
+import { sessionChanged } from "@/store/slice/auth";
 import { mockSession } from "@/store/slice/auth/auth.test";
 
 const mockUser = {
@@ -33,6 +34,7 @@ let supabaseClient: ReturnType<typeof createMockSupabaseClient>;
 beforeEach(() => {
   supabaseClient = createMockSupabaseClient();
   store = makeStore(supabaseClient);
+  store.dispatch(sessionChanged(null));
   replace.mockClear();
 });
 

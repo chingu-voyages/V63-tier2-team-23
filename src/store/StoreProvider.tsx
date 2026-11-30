@@ -6,14 +6,28 @@ import { createClient } from "@supabase/supabase-js";
 import { initializeAuth } from "./slice/auth/actions";
 import { sessionChanged } from "./slice/auth";
 
+declare global {
+  interface Window {
+    __eventPlannerSupabaseClient?: ReturnType<typeof createClient>;
+  }
+}
+
+function getSupabaseClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+
+  if (typeof window === "undefined") {
+    return createClient(url, key);
+  }
+
+  window.__eventPlannerSupabaseClient ??= createClient(url, key);
+  return window.__eventPlannerSupabaseClient;
+}
+
 export default function StoreProvider({ children }: { children: ReactNode }) {
-  const [supabaseClient] = useState(() =>
-    createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    ),
-  );
+  const [supabaseClient] = useState(getSupabaseClient);
   const [store] = useState(() => makeStore(supabaseClient));
+  const [serverState] = useState(() => store.getState());
 
   useEffect(() => {
     store.dispatch(initializeAuth());
@@ -25,5 +39,9 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, [store, supabaseClient]);
 
-  return <Provider store={store}>{children}</Provider>;
+  return (
+    <Provider store={store} serverState={serverState}>
+      {children}
+    </Provider>
+  );
 }

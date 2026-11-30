@@ -39,6 +39,14 @@ beforeEach(() => {
 });
 
 describe("LoginPage", () => {
+  it("does not render the form while checking the session", () => {
+    const loadingStore = makeStore(createMockSupabaseClient());
+    const { container } = renderWithStoreProvider(<LoginPage />, { store: loadingStore });
+
+    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByRole("button", { name: "Log in" })).not.toBeInTheDocument();
+  });
+
   it("should redirect me to the events list page when I am already logged in", async () => {
     store.dispatch(
       logIn.fulfilled(mockUser, "fulfilled", {

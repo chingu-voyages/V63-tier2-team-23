@@ -38,10 +38,14 @@ export const signUp = createAsyncThunk<User | null, Credentials, AuthThunkExtra>
 
 export const initializeAuth = createAsyncThunk<User | null, void, AuthThunkExtra>(
   "auth/initialize",
-  async (_, { extra: { supabaseClient } }) => {
-    const { data } = await supabaseClient.auth.getSession();
+  async (_, { extra: { supabaseClient }, fulfillWithValue, rejectWithValue }) => {
+    const { data, error } = await supabaseClient.auth.getSession();
 
-    return data.session?.user ?? null;
+    if (error != null) {
+      return rejectWithValue(error.code);
+    }
+
+    return fulfillWithValue(data.session?.user ?? null);
   },
 );
 

@@ -9,12 +9,14 @@ type AuthState = {
   user: User | null;
   error: AuthApiError["code"] | null;
   status: AuthStatus;
+  initialized: boolean;
 };
 
 const initialState: AuthState = {
   user: null,
   error: null,
   status: "loading",
+  initialized: false,
 };
 
 const authSlice = createSlice({
@@ -25,6 +27,7 @@ const authSlice = createSlice({
       state.user = action.payload;
       state.status = action.payload ? "authenticated" : "unauthenticated";
       state.error = null;
+      state.initialized = true;
     },
   },
   extraReducers(builder) {
@@ -37,11 +40,13 @@ const authSlice = createSlice({
         state.status = action.payload ? "authenticated" : "unauthenticated";
         state.user = action.payload;
         state.error = null;
+        state.initialized = true;
       })
       .addCase(initializeAuth.rejected, (state) => {
         state.status = "unauthenticated";
         state.user = null;
         state.error = null;
+        state.initialized = true;
       })
       .addCase(logIn.pending, (state) => {
         state.status = "loading";

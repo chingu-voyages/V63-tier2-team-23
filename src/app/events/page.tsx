@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/components/Button/Button";
 import Text from "@/components/Text/Text";
@@ -9,11 +10,18 @@ import { logOut } from "@/store/slice/auth/actions";
 
 export default function EventListPage() {
   const router = useRouter();
-  const { status } = useSelector(authSelector);
+  const { status, initialized, user } = useSelector(authSelector);
   const appDispatch = useDispatch<AppDispatch>();
 
-  if (status === "unauthenticated") {
-    router.push("/");
+  useEffect(() => {
+    if (initialized && status === "unauthenticated") {
+      router.replace("/");
+    }
+  }, [initialized, router, status]);
+
+  const isAuthenticated = status === "authenticated" || (status === "loading" && user !== null);
+
+  if (!initialized || !isAuthenticated) {
     return null;
   }
 

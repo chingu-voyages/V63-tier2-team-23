@@ -1,5 +1,5 @@
 "use client";
-import { useState, type SubmitEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Text from "@/components/Text/Text";
@@ -12,13 +12,18 @@ import { authSelector } from "@/store/slice/auth";
 import { logIn } from "@/store/slice/auth/actions";
 
 export default function LoginPage() {
-  const { status, error } = useSelector(authSelector);
+  const { status, error, initialized } = useSelector(authSelector);
   const appDispatch = useDispatch<AppDispatch>();
-  const { replace } = useRouter();
+  const router = useRouter();
   const [errorField, setErrorField] = useState<string[]>([]);
 
-  if (status === "authenticated") {
-    replace("/events");
+  useEffect(() => {
+    if (status === "authenticated") {
+      router.replace("/events");
+    }
+  }, [router, status]);
+
+  if (!initialized || status === "authenticated") {
     return null;
   }
 

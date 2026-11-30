@@ -42,6 +42,14 @@ beforeEach(() => {
 });
 
 describe("Sign Up", () => {
+  it("does not render the form while checking the session", () => {
+    const loadingStore = makeStore(createMockSupabaseClient());
+    const { container } = renderWithStoreProvider(<SignupPage />, { store: loadingStore });
+
+    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByRole("button", { name: /Sign up/ })).not.toBeInTheDocument();
+  });
+
   describe("When I am already logged in", () => {
     it("should redirect me to the Events List Page", async () => {
       store.dispatch(

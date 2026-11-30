@@ -6,7 +6,7 @@ import {
   AuthApiError,
 } from "@supabase/supabase-js";
 import { makeStore } from "@/store";
-import { logIn, signUp, logOut } from "@/store/slice/auth/actions";
+import { initializeAuth, logIn, signUp, logOut } from "@/store/slice/auth/actions";
 
 export const supabaseClient = {
   auth: {
@@ -51,6 +51,23 @@ describe("Auth Slice", () => {
       status: "loading",
       user: null,
       error: null,
+      initialized: false,
+    });
+  });
+
+  it("marks auth as initialized when the session check completes", async () => {
+    vi.spyOn(supabaseClient.auth, "getSession").mockResolvedValueOnce({
+      data: { session: null },
+      error: null,
+    });
+
+    await store.dispatch(initializeAuth());
+
+    expect(store.getState().auth).toEqual({
+      status: "unauthenticated",
+      user: null,
+      error: null,
+      initialized: true,
     });
   });
 
@@ -60,6 +77,7 @@ describe("Auth Slice", () => {
         status: "authenticated",
         user: mockUser,
         error: null,
+        initialized: true,
       };
 
       vi.spyOn(supabaseClient.auth, "signInWithPassword").mockReturnValueOnce(
@@ -87,6 +105,7 @@ describe("Auth Slice", () => {
         status: "unauthenticated",
         user: null,
         error: "invalid_credentials",
+        initialized: true,
       };
 
       vi.spyOn(supabaseClient.auth, "signInWithPassword").mockReturnValueOnce(
@@ -116,6 +135,7 @@ describe("Auth Slice", () => {
         status: "authenticated",
         user: mockUser,
         error: null,
+        initialized: true,
       };
 
       vi.spyOn(supabaseClient.auth, "signUp").mockReturnValueOnce(
@@ -143,6 +163,7 @@ describe("Auth Slice", () => {
         status: "unauthenticated",
         user: null,
         error: "user_already_exists",
+        initialized: true,
       };
 
       vi.spyOn(supabaseClient.auth, "signUp").mockReturnValueOnce(
@@ -172,6 +193,7 @@ describe("Auth Slice", () => {
         status: "unauthenticated",
         user: null,
         error: null,
+        initialized: true,
       };
 
       vi.spyOn(supabaseClient.auth, "signOut").mockReturnValueOnce(

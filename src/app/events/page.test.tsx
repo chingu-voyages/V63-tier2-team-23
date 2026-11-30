@@ -15,13 +15,13 @@ const mockUser = {
   email: "example@example.com",
 } satisfies AuthUser;
 
-const { push } = vi.hoisted(() => ({
-  push: vi.fn(),
+const { replace } = vi.hoisted(() => ({
+  replace: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
   useRouter: vi.fn().mockReturnValue({
-    push,
+    replace,
   }),
 }));
 
@@ -40,7 +40,7 @@ beforeEach(() => {
 
 describe("EventListPage", () => {
   beforeEach(() => {
-    push.mockClear();
+    replace.mockClear();
   });
 
   describe("signOut", () => {
@@ -55,8 +55,23 @@ describe("EventListPage", () => {
       await userEvent.click(logOutButton);
 
       await waitFor(() => {
-        expect(push).toHaveBeenCalledWith("/");
+        expect(replace).toHaveBeenCalledWith("/");
       });
     });
+  });
+
+  it("does not render protected content while checking the session", () => {
+    const loadingStore = makeStore(supabaseClient);
+    const { container } = renderWithStoreProvider(<EventListPage />, { store: loadingStore });
+
+    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByRole("heading", { name: "My events" })).not.toBeInTheDocument();
+  });
+
+  it("redirects unauthenticated users home without rendering protected content", async () => {
+    renderWithStoreProvider(<EventListPage />, { store });
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+    expect(screen.queryByRole("heading", { name: "My events" })).not.toBeInTheDocument();
   });
 });

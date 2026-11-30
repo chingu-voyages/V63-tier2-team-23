@@ -39,8 +39,8 @@ function fieldErrorReducer(state: FieldErrorState, action: ErrorAction): FieldEr
 }
 
 export default function SignupPage() {
-  const { status, error } = useSelector(authSelector);
-  const { replace } = useRouter();
+  const { status, error, initialized } = useSelector(authSelector);
+  const router = useRouter();
   const actionDispatch = useDispatch<AppDispatch>();
 
   const [errorState, dispatch] = useReducer(fieldErrorReducer, {
@@ -55,8 +55,13 @@ export default function SignupPage() {
     }
   }, [error]);
 
-  if (status === "authenticated") {
-    replace("/events");
+  useEffect(() => {
+    if (status === "authenticated") {
+      router.replace("/events");
+    }
+  }, [router, status]);
+
+  if (!initialized || status === "authenticated") {
     return null;
   }
 

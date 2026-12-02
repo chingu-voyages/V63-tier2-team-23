@@ -1,8 +1,9 @@
 import { type SupabaseClient } from "@supabase/supabase-js";
 import { makeStore } from "@/store";
 import { Database } from "@/types/database.types";
-import { getEvents, getEventById, createEvent } from "@/store/slice/event/action";
-import type { Event, CreateEvent } from "@/store/slice/event";
+import { getEvents, getEventById, createEvent, updateEvent } from "@/store/slice/event/action";
+import { Event, CreateEvent, UpdateEvent, addEvents } from "@/store/slice/event";
+
 import { vi } from "vitest";
 
 const query = {
@@ -10,6 +11,7 @@ const query = {
   eq: vi.fn(),
   single: vi.fn(),
   insert: vi.fn(),
+  update: vi.fn(),
 };
 
 const supabaseClient = {
@@ -137,7 +139,53 @@ describe("Event Slice", () => {
     });
   });
 
-  describe("updateEvent", async () => {});
+  describe("updateEvent", async () => {
+    it("should update the fields of an existing event with the new fields", async () => {
+      query.update.mockReturnValueOnce(query);
+      query.eq.mockReturnValueOnce(query);
+      query.select.mockReturnValueOnce(query);
+      query.single.mockReturnValueOnce(
+        Promise.resolve({
+          data: {
+            id: "11111111-1111-4111-8111-111111111111",
+            user_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            title: "Urban Gardening 101",
+            description:
+              "Discover practical tips for choosing plants, preparing soil, and caring for a thriving community garden.",
+            event_date: "2027-04-10",
+            start_time: "10:00:00",
+            end_time: "12:00:00",
+            event_type: "in_person",
+            location: "Riverside Community Garden",
+            meeting_link: null,
+            capacity: 25,
+            created_at: "2026-12-01T10:00:00Z",
+          },
+        }),
+      );
+
+      await store.dispatch(addEvents(mockEvents));
+
+      await store.dispatch(
+        updateEvent({
+          id: mockEvents[0].id,
+          title: "Urban Gardening 101",
+          description:
+            "Discover practical tips for choosing plants, preparing soil, and caring for a thriving community garden.",
+        } as UpdateEvent),
+      );
+
+      const updatedEvent = store
+        .getState()
+        .events.list.find((event) => event.id === mockEvents[0].id);
+
+      expect(updatedEvent).toMatchObject({
+        title: "Urban Gardening 101",
+        description:
+          "Discover practical tips for choosing plants, preparing soil, and caring for a thriving community garden.",
+      });
+    });
+  });
 
   describe("deleteEvent", async () => {});
 });

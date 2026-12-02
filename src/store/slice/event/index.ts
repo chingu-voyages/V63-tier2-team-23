@@ -1,9 +1,10 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { Tables, TablesInsert } from "@/types/database.types";
+import { Tables, TablesInsert, TablesUpdate } from "@/types/database.types";
 import { getEvents, getEventById, createEvent } from "@/store/slice/event/action";
 
 export type Event = Tables<"events">;
 export type CreateEvent = TablesInsert<"events">;
+export type UpdateEvent = TablesUpdate<"events">;
 
 type EventRequestStatus = "idle" | "loading";
 
@@ -32,6 +33,9 @@ const eventSlice = createSlice({
     },
     addEvent: (state, action: PayloadAction<Event>) => {
       return { ...state, list: [...state.list, action.payload] };
+    },
+    addEvents: (state, action: PayloadAction<Event[]>) => {
+      return { ...state, list: action.payload };
     },
   },
   extraReducers: (builder) => {
@@ -67,4 +71,4 @@ const eventSlice = createSlice({
 });
 
 export const eventsReducer = eventSlice.reducer;
-export const { addEvent } = eventSlice.actions;
+export const { addEvent, addEvents } = eventSlice.actions;

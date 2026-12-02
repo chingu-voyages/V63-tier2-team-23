@@ -1,14 +1,15 @@
 import { type SupabaseClient } from "@supabase/supabase-js";
 import { makeStore } from "@/store";
 import { Database } from "@/types/database.types";
-import { getEvents, getEventById } from "@/store/slice/event/action";
-import type { Event } from "@/store/slice/event";
+import { getEvents, getEventById, createEvent } from "@/store/slice/event/action";
+import type { Event, CreateEvent } from "@/store/slice/event";
 import { vi } from "vitest";
 
 const query = {
   select: vi.fn(),
   eq: vi.fn(),
   single: vi.fn(),
+  insert: vi.fn(),
 };
 
 const supabaseClient = {
@@ -105,7 +106,36 @@ describe("Event Slice", () => {
     });
   });
 
-  describe("createEvent", async () => {});
+  describe("createEvent", async () => {
+    it("should create a new event and add it to the events list ", async () => {
+      const event: Event = {
+        id: "44444444-4444-4444-8444-444444444444",
+        user_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        title: "Youth Coding Night",
+        description: "An evening of beginner-friendly coding activities.",
+        event_date: "2027-05-01",
+        start_time: "17:00:00",
+        end_time: "19:00:00",
+        event_type: "online",
+        location: null,
+        meeting_link: "https://example.com/youth-coding",
+        capacity: 40,
+        created_at: "2026-12-02T12:00:00Z",
+      };
+      query.insert.mockReturnValueOnce(query);
+      query.select.mockReturnValueOnce(query);
+      query.single.mockReturnValueOnce(
+        Promise.resolve({
+          data: event,
+          status: 200,
+          statusText: "OK",
+        }),
+      );
+
+      await store.dispatch(createEvent({ ...event }));
+      expect(store.getState().events.list).toContainEqual(event);
+    });
+  });
 
   describe("updateEvent", async () => {});
 

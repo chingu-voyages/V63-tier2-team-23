@@ -1,8 +1,10 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { Tables } from "@/types/database.types";
+import { Tables, TablesInsert } from "@/types/database.types";
 import { getEvents, getEventById } from "@/store/slice/event/action";
 
 export type Event = Tables<"events">;
+export type CreateEvent = TablesInsert<"events">;
+
 type EventRequestStatus = "idle" | "loading";
 
 type EventState = {

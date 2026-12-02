@@ -5,6 +5,7 @@ import {
   UpdateEvent,
   addEvent,
   updateEvent as updateEventInState,
+  removeEvent,
 } from "@/store/slice/event";
 import { type ThunkExtras } from "@/store";
 
@@ -58,12 +59,25 @@ export const updateEvent = createAsyncThunk<null, UpdateEvent, ThunkExtras>(
     const response = await supabaseClient
       .from("events")
       .update(updateChanges)
-      .eq("id", id)
+      .eq("id", id as string)
       .select("*")
       .single();
 
     if (response.status === 200) {
       dispatch(updateEventInState(response.data!));
+      return fulfillWithValue(null);
+    }
+    return rejectWithValue(null);
+  },
+);
+
+export const deleteEvent = createAsyncThunk<null, { id: string }, ThunkExtras>(
+  "events/deleteEvent",
+  async ({ id }, { extra: { supabaseClient }, dispatch, fulfillWithValue, rejectWithValue }) => {
+    const response = await supabaseClient.from("events").delete().eq("id", id);
+
+    if (response.status === 204) {
+      dispatch(removeEvent(id));
       return fulfillWithValue(null);
     }
     return rejectWithValue(null);

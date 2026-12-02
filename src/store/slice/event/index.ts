@@ -20,6 +20,7 @@ type EventState = {
   fetchEventsStatus: EventRequestStatus;
   createEventStatus: EventRequestStatus;
   updateEventStatus: EventRequestStatus;
+  deleteEventStatus: EventRequestStatus;
 };
 
 const initialState: EventState = {
@@ -29,6 +30,7 @@ const initialState: EventState = {
   fetchCurrentEventStatus: "idle",
   createEventStatus: "idle",
   updateEventStatus: "idle",
+  deleteEventStatus: "idle",
 };
 
 const eventSlice = createSlice({
@@ -53,6 +55,10 @@ const eventSlice = createSlice({
       });
       return { ...state, list: updatedList };
     },
+    removeEvent: (state, action: PayloadAction<string>) => ({
+      ...state,
+      list: state.list.filter((event) => event.id !== action.payload),
+    }),
   },
   extraReducers: (builder) => {
     builder
@@ -96,4 +102,4 @@ const eventSlice = createSlice({
 });
 
 export const eventsReducer = eventSlice.reducer;
-export const { addEvent, addEvents, updateEvent } = eventSlice.actions;
+export const { addEvent, addEvents, updateEvent, removeEvent } = eventSlice.actions;

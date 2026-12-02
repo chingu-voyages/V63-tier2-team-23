@@ -8,7 +8,7 @@ import {
   updateEvent,
   deleteEvent,
 } from "@/store/slice/event/action";
-import { Event, CreateEvent, UpdateEvent, addEvents } from "@/store/slice/event";
+import { Event, UpdateEvent, addEvents } from "@/store/slice/event";
 
 import { vi } from "vitest";
 

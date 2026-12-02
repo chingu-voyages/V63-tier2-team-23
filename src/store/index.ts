@@ -1,15 +1,18 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import { type SupabaseClient } from "@supabase/supabase-js";
+import { Database } from "@/types/database.types";
 
 import { authReducer } from "@/store/slice/auth";
+import { eventsReducer } from "@/store/slice/event";
 
 const rootReducer = combineReducers({
   auth: authReducer,
+  events: eventsReducer,
 });
 
 export type ThunkExtras = {
   extra: {
-    supabaseClient: SupabaseClient;
+    supabaseClient: SupabaseClient<Database>;
   };
 };
 

@@ -1,6 +1,6 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { Tables, TablesInsert } from "@/types/database.types";
-import { getEvents, getEventById } from "@/store/slice/event/action";
+import { getEvents, getEventById, createEvent } from "@/store/slice/event/action";
 
 export type Event = Tables<"events">;
 export type CreateEvent = TablesInsert<"events">;
@@ -12,6 +12,7 @@ type EventState = {
   currentEvent: Event | null;
   fetchCurrentEventStatus: EventRequestStatus;
   fetchEventsStatus: EventRequestStatus;
+  createEventStatus: EventRequestStatus;
 };
 
 const initialState: EventState = {
@@ -19,6 +20,7 @@ const initialState: EventState = {
   fetchEventsStatus: "idle",
   currentEvent: null,
   fetchCurrentEventStatus: "idle",
+  createEventStatus: "idle",
 };
 
 const eventSlice = createSlice({
@@ -27,6 +29,9 @@ const eventSlice = createSlice({
   reducers: {
     setCurrentEventStatus: (state, action) => {
       return { ...state, currentEvent: action.payload };
+    },
+    addEvent: (state, action: PayloadAction<Event>) => {
+      return { ...state, list: [...state.list, action.payload] };
     },
   },
   extraReducers: (builder) => {
@@ -48,8 +53,18 @@ const eventSlice = createSlice({
       .addCase(getEventById.rejected, (state) => {
         state.fetchCurrentEventStatus = "idle";
         state.currentEvent = null;
+      })
+      .addCase(createEvent.pending, (state) => {
+        state.createEventStatus = "loading";
+      })
+      .addCase(createEvent.rejected, (state) => {
+        state.createEventStatus = "idle";
+      })
+      .addCase(createEvent.fulfilled, (state) => {
+        state.createEventStatus = "idle";
       });
   },
 });
 
 export const eventsReducer = eventSlice.reducer;
+export const { addEvent } = eventSlice.actions;

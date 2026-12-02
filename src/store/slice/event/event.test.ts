@@ -161,6 +161,8 @@ describe("Event Slice", () => {
             capacity: 25,
             created_at: "2026-12-01T10:00:00Z",
           },
+          status: 200,
+          statusText: "OK",
         }),
       );
 

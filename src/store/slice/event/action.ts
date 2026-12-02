@@ -1,5 +1,11 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { type Event, type CreateEvent, addEvent } from "@/store/slice/event";
+import {
+  type Event,
+  type CreateEvent,
+  UpdateEvent,
+  addEvent,
+  updateEvent as updateEventInState,
+} from "@/store/slice/event";
 import { type ThunkExtras } from "@/store";
 
 export const getEvents = createAsyncThunk<Event[], void, ThunkExtras>(
@@ -37,6 +43,27 @@ export const createEvent = createAsyncThunk<null, CreateEvent, ThunkExtras>(
 
     if (response.status === 200) {
       dispatch(addEvent(event as Event));
+      return fulfillWithValue(null);
+    }
+    return rejectWithValue(null);
+  },
+);
+
+export const updateEvent = createAsyncThunk<null, UpdateEvent, ThunkExtras>(
+  "events/updateEvent",
+  async (
+    { id, ...updateChanges },
+    { extra: { supabaseClient }, dispatch, fulfillWithValue, rejectWithValue },
+  ) => {
+    const response = await supabaseClient
+      .from("events")
+      .update(updateChanges)
+      .eq("id", id)
+      .select("*")
+      .single();
+
+    if (response.status === 200) {
+      dispatch(updateEventInState(response.data!));
       return fulfillWithValue(null);
     }
     return rejectWithValue(null);

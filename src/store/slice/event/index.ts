@@ -1,6 +1,11 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { Tables, TablesInsert, TablesUpdate } from "@/types/database.types";
-import { getEvents, getEventById, createEvent } from "@/store/slice/event/action";
+import {
+  getEvents,
+  getEventById,
+  createEvent,
+  updateEvent as updateEventAction,
+} from "@/store/slice/event/action";
 
 export type Event = Tables<"events">;
 export type CreateEvent = TablesInsert<"events">;
@@ -14,6 +19,7 @@ type EventState = {
   fetchCurrentEventStatus: EventRequestStatus;
   fetchEventsStatus: EventRequestStatus;
   createEventStatus: EventRequestStatus;
+  updateEventStatus: EventRequestStatus;
 };
 
 const initialState: EventState = {
@@ -22,6 +28,7 @@ const initialState: EventState = {
   currentEvent: null,
   fetchCurrentEventStatus: "idle",
   createEventStatus: "idle",
+  updateEventStatus: "idle",
 };
 
 const eventSlice = createSlice({
@@ -36,6 +43,15 @@ const eventSlice = createSlice({
     },
     addEvents: (state, action: PayloadAction<Event[]>) => {
       return { ...state, list: action.payload };
+    },
+    updateEvent: (state, action: PayloadAction<Event>) => {
+      const updatedList: Event[] = state.list.map((event: Event) => {
+        if (event.id === action.payload.id) {
+          return action.payload;
+        }
+        return event;
+      });
+      return { ...state, list: updatedList };
     },
   },
   extraReducers: (builder) => {
@@ -66,9 +82,18 @@ const eventSlice = createSlice({
       })
       .addCase(createEvent.fulfilled, (state) => {
         state.createEventStatus = "idle";
+      })
+      .addCase(updateEventAction.pending, (state) => {
+        state.updateEventStatus = "loading";
+      })
+      .addCase(updateEventAction.rejected, (state) => {
+        state.updateEventStatus = "idle";
+      })
+      .addCase(updateEventAction.fulfilled, (state) => {
+        state.updateEventStatus = "idle";
       });
   },
 });
 
 export const eventsReducer = eventSlice.reducer;
-export const { addEvent, addEvents } = eventSlice.actions;
+export const { addEvent, addEvents, updateEvent } = eventSlice.actions;

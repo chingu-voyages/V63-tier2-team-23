@@ -1,7 +1,13 @@
 import { type SupabaseClient } from "@supabase/supabase-js";
 import { makeStore } from "@/store";
 import { Database } from "@/types/database.types";
-import { getEvents, getEventById, createEvent, updateEvent } from "@/store/slice/event/action";
+import {
+  getEvents,
+  getEventById,
+  createEvent,
+  updateEvent,
+  deleteEvent,
+} from "@/store/slice/event/action";
 import { Event, CreateEvent, UpdateEvent, addEvents } from "@/store/slice/event";
 
 import { vi } from "vitest";
@@ -12,6 +18,7 @@ const query = {
   single: vi.fn(),
   insert: vi.fn(),
   update: vi.fn(),
+  delete: vi.fn(),
 };
 
 const supabaseClient = {
@@ -189,5 +196,21 @@ describe("Event Slice", () => {
     });
   });
 
-  describe("deleteEvent", async () => {});
+  describe("deleteEvent", async () => {
+    it("should delete an event by id from the store", async () => {
+      query.delete.mockReturnValueOnce(query);
+      query.eq.mockReturnValueOnce(
+        Promise.resolve({
+          status: 204,
+          statusText: "",
+        }),
+      );
+
+      await store.dispatch(addEvents(mockEvents));
+
+      await store.dispatch(deleteEvent({ id: mockEvents[0].id }));
+
+      expect(store.getState().events.list).not.toContainEqual(mockEvents[0]);
+    });
+  });
 });

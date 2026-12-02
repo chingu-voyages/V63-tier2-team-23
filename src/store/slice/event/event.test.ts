@@ -1,12 +1,14 @@
 import { type SupabaseClient } from "@supabase/supabase-js";
 import { makeStore } from "@/store";
-import { Database, Tables } from "@/types/database.types";
-import { getEvents } from "@/store/slice/event/action";
+import { Database } from "@/types/database.types";
+import { getEvents, getEventById } from "@/store/slice/event/action";
 import type { Event } from "@/store/slice/event";
 import { vi } from "vitest";
 
 const query = {
   select: vi.fn(),
+  eq: vi.fn(),
+  single: vi.fn(),
 };
 
 const supabaseClient = {
@@ -81,7 +83,27 @@ describe("Event Slice", () => {
     });
   });
 
-  describe("getEventById", async () => {});
+  describe("getEventById", async () => {
+    it("should load the event with the requested id", async () => {
+      query.select.mockReturnValueOnce(query);
+      query.eq.mockReturnValueOnce(query);
+      query.single.mockReturnValueOnce(
+        Promise.resolve({
+          data: mockEvents[0],
+          status: 200,
+          statusText: "OK",
+        }),
+      );
+
+      await store.dispatch(getEventById({ id: mockEvents[0].id }));
+
+      expect(supabaseClient.from).toHaveBeenCalledWith("events");
+      expect(query.select).toHaveBeenCalledWith("*");
+      expect(query.eq).toHaveBeenCalledWith("id", mockEvents[0].id);
+      expect(query.single).toHaveBeenCalled();
+      expect(store.getState().events.currentEvent).toEqual(mockEvents[0]);
+    });
+  });
 
   describe("createEvent", async () => {});
 

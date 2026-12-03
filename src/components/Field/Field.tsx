@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import Text from "@/components/Text/Text";
 
-type InputType = "text" | "password" | "date" | "time" | "email";
+type InputType = "text" | "password" | "date" | "time" | "email" | "number";
 
 type FieldOwnProps = {
   id?: string;

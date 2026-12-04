@@ -3,13 +3,15 @@ import { AppDispatch } from "@/store";
 import { authSelector } from "@/store/slice/auth";
 import { eventsSelector, CreateEvent } from "@/store/slice/event";
 import { createEvent } from "@/store/slice/event/action";
-import { SubmitEvent, useState } from "react";
+import { SubmitEvent, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 
 import Button from "@/components/Button/Button";
 import Field from "@/components/Field/Field";
 import Text from "@/components/Text/Text";
+import ConfirmationDialog from "@/components/ConfirmationDialog/ConfirmationDialog";
 
 type ErrorState = {
   title: string | null;
@@ -36,6 +38,18 @@ export default function CreateEventPage() {
     title: null,
   });
   const router = useRouter();
+  const [showDialog, setShowDialog] = useState(false);
+
+  useEffect(() => {
+    if (!showDialog) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [showDialog]);
 
   if (!initialized) {
     return null;
@@ -190,162 +204,185 @@ export default function CreateEventPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="flex h-[90px] items-center justify-between border border-outline-variant bg-surface p-5">
-        <Text type="subheadline" className="text-primary">
-          event planner
-        </Text>
-        <div className="flex gap-2">
-          <Button variant="text" className="text-on-surface-variant">
-            My events
-          </Button>
-          <Button variant="text" className="text-on-surface-variant">
-            Log out
-          </Button>
-        </div>
-      </header>
-      <main className="flex max-w-190 flex-col gap-6 p-5 tablet:p-12 desktop:m-auto">
-        <div className="flex flex-col gap-2">
-          <Text type="caption" className="text-primary">
-            MAKE IT HAPPEN
-          </Text>
-          <Text type="title" className="text-on-surface">
-            Create event
-          </Text>
-          <Text type="body" className="text-on-surface-variant">
-            All fields are required unless marked optional.
-          </Text>
-        </div>
-        <form
-          noValidate={true}
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-6 tablet:rounded-large tablet:border tablet:border-outline-variant tablet:bg-surface tablet:p-8"
-        >
-          <fieldset className="flex flex-col items-stretch gap-6">
-            <legend className="mb-6">
-              <Text type="subheadline" className="text-on-surface">
-                The basics
-              </Text>
-            </legend>
-            <div className="flex flex-col gap-2">
-              <Field
-                label="Title"
-                placeholder="ex. Voyage demo night"
-                id={"title"}
-                name={"title"}
-              />
-              {errors.title && (
-                <Text type="caption" className="text-error">
-                  {errors.title}
-                </Text>
-              )}
-            </div>
-            <div className="flex flex-col gap-2">
-              <Field
-                id="description"
-                name="description"
-                label="Description"
-                type="textarea"
-                placeholder="Enter Description for AI Promo"
-              />
-              {errors.description && (
-                <Text type="caption" className="text-error">
-                  {errors.description}
-                </Text>
-              )}
-            </div>
-          </fieldset>
-          <fieldset className="flex flex-col items-stretch gap-6">
-            <legend className="mb-6">
-              <Text type="subheadline" className="text-on-surface">
-                When & where
-              </Text>
-            </legend>
-            <div className="flex flex-col gap-6 tablet:flex-row">
-              <div className="flex flex-col gap-2 tablet:flex-1">
-                <Field label="Date" type="date" id="event_date" name="event_date" />
-                {errors.date && (
-                  <Text type="caption" className="text-error">
-                    {errors.date}
-                  </Text>
-                )}
-              </div>
-              <div className="flex flex-col gap-2 tablet:flex-1">
-                <Field label="Start time" type="time" id="start_time" name="start_time" />
-                {errors.start_time && (
-                  <Text type="caption" className="text-error">
-                    {errors.start_time}
-                  </Text>
-                )}
-              </div>
-              <div className="flex flex-col gap-2 tablet:flex-1">
-                <Field label="End time" type="time" id="end_time" name="end_time" />
-                {errors.end_time && (
-                  <Text type="caption" className="text-error">
-                    {errors.end_time}
-                  </Text>
-                )}
-              </div>
-            </div>
-            <Field
-              value={eventType}
-              onChange={(e) => {
-                setEventType(e.currentTarget.value);
+    <>
+      {showDialog &&
+        createPortal(
+          <div className="fixed inset-0 flex items-center justify-center bg-scrim">
+            <ConfirmationDialog
+              title="Discard unsaved changes"
+              message="Your event has not been saved. Discard it and return to My events?"
+              confirmLabel="Discard changes"
+              cancelLabel="Keep editing"
+              kind={"create"}
+              onConfirmAction={() => {
+                router.push("/events");
               }}
-              label="Event type"
-              type="select"
-              id="event_type"
-              name="event_type"
-              options={["Online", "In-person"]}
+              onCancelAction={() => {
+                setShowDialog(false);
+              }}
             />
-            <div className="flex flex-col gap-2">
-              <Field
-                label={eventType === "Online" ? "Meeting link" : "Location"}
-                id={eventType === "Online" ? "link" : "location"}
-                name={eventType === "Online" ? "link" : "location"}
-              />
-              {errors.linkOrLocation && (
-                <Text type="caption" className="text-error">
-                  {errors.linkOrLocation}
+          </div>,
+          document.querySelector("#dialog")!,
+        )}
+      <div className="min-h-screen bg-background">
+        <header className="flex h-[90px] items-center justify-between border border-outline-variant bg-surface p-5">
+          <Text type="subheadline" className="text-primary">
+            event planner
+          </Text>
+          <div className="flex gap-2">
+            <Button variant="text" className="text-on-surface-variant">
+              My events
+            </Button>
+            <Button variant="text" className="text-on-surface-variant">
+              Log out
+            </Button>
+          </div>
+        </header>
+        <main className="flex max-w-190 flex-col gap-6 p-5 tablet:p-12 desktop:m-auto">
+          <div className="flex flex-col gap-2">
+            <Text type="caption" className="text-primary">
+              MAKE IT HAPPEN
+            </Text>
+            <Text type="title" className="text-on-surface">
+              Create event
+            </Text>
+            <Text type="body" className="text-on-surface-variant">
+              All fields are required unless marked optional.
+            </Text>
+          </div>
+          <form
+            noValidate={true}
+            onSubmit={handleSubmit}
+            className="flex flex-col gap-6 tablet:rounded-large tablet:border tablet:border-outline-variant tablet:bg-surface tablet:p-8"
+          >
+            <fieldset className="flex flex-col items-stretch gap-6">
+              <legend className="mb-6">
+                <Text type="subheadline" className="text-on-surface">
+                  The basics
                 </Text>
-              )}
-            </div>
-            <div className="flex flex-col gap-2">
-              <Field
-                label="Capacity"
-                required={false}
-                type="number"
-                min="0"
-                id="capacity"
-                name="capacity"
-              />
-              {errors.capacity && (
-                <Text type="caption" className="text-error">
-                  {errors.capacity}
+              </legend>
+              <div className="flex flex-col gap-2">
+                <Field
+                  label="Title"
+                  placeholder="ex. Voyage demo night"
+                  id={"title"}
+                  name={"title"}
+                />
+                {errors.title && (
+                  <Text type="caption" className="text-error">
+                    {errors.title}
+                  </Text>
+                )}
+              </div>
+              <div className="flex flex-col gap-2">
+                <Field
+                  id="description"
+                  name="description"
+                  label="Description"
+                  type="textarea"
+                  placeholder="Enter Description for AI Promo"
+                />
+                {errors.description && (
+                  <Text type="caption" className="text-error">
+                    {errors.description}
+                  </Text>
+                )}
+              </div>
+            </fieldset>
+            <fieldset className="flex flex-col items-stretch gap-6">
+              <legend className="mb-6">
+                <Text type="subheadline" className="text-on-surface">
+                  When & where
                 </Text>
-              )}
-              <Text type="caption" className="text-on-surface-variant">
-                Leave blank if not set.
-              </Text>
-            </div>
-            <div className="flex flex-col justify-end gap-6 tablet:flex-row">
-              <Button
-                variant="primary"
-                className="tablet:w-45"
-                disabled={events.createEventStatus === "loading"}
-              >
-                {events.createEventStatus === "loading" ? "Saving..." : "Create event"}
-              </Button>
-              <Button
-                variant="secondary"
-                className={`${events.createEventStatus === "loading" ? "hidden" : ""} tablet:w-45`}
-              >
-                Cancel
-              </Button>
-            </div>
-          </fieldset>
-        </form>
-      </main>
-    </div>
+              </legend>
+              <div className="flex flex-col gap-6 tablet:flex-row">
+                <div className="flex flex-col gap-2 tablet:flex-1">
+                  <Field label="Date" type="date" id="event_date" name="event_date" />
+                  {errors.date && (
+                    <Text type="caption" className="text-error">
+                      {errors.date}
+                    </Text>
+                  )}
+                </div>
+                <div className="flex flex-col gap-2 tablet:flex-1">
+                  <Field label="Start time" type="time" id="start_time" name="start_time" />
+                  {errors.start_time && (
+                    <Text type="caption" className="text-error">
+                      {errors.start_time}
+                    </Text>
+                  )}
+                </div>
+                <div className="flex flex-col gap-2 tablet:flex-1">
+                  <Field label="End time" type="time" id="end_time" name="end_time" />
+                  {errors.end_time && (
+                    <Text type="caption" className="text-error">
+                      {errors.end_time}
+                    </Text>
+                  )}
+                </div>
+              </div>
+              <Field
+                value={eventType}
+                onChange={(e) => {
+                  setEventType(e.currentTarget.value);
+                }}
+                label="Event type"
+                type="select"
+                id="event_type"
+                name="event_type"
+                options={["Online", "In-person"]}
+              />
+              <div className="flex flex-col gap-2">
+                <Field
+                  label={eventType === "Online" ? "Meeting link" : "Location"}
+                  id={eventType === "Online" ? "link" : "location"}
+                  name={eventType === "Online" ? "link" : "location"}
+                />
+                {errors.linkOrLocation && (
+                  <Text type="caption" className="text-error">
+                    {errors.linkOrLocation}
+                  </Text>
+                )}
+              </div>
+              <div className="flex flex-col gap-2">
+                <Field
+                  label="Capacity"
+                  required={false}
+                  type="number"
+                  min="0"
+                  id="capacity"
+                  name="capacity"
+                />
+                {errors.capacity && (
+                  <Text type="caption" className="text-error">
+                    {errors.capacity}
+                  </Text>
+                )}
+                <Text type="caption" className="text-on-surface-variant">
+                  Leave blank if not set.
+                </Text>
+              </div>
+              <div className="flex flex-col justify-end gap-6 tablet:flex-row">
+                <Button
+                  variant="primary"
+                  className="tablet:w-45"
+                  disabled={events.createEventStatus === "loading"}
+                >
+                  {events.createEventStatus === "loading" ? "Saving..." : "Create event"}
+                </Button>
+                <Button
+                  variant="secondary"
+                  className={`${events.createEventStatus === "loading" ? "hidden" : ""} tablet:w-45`}
+                  onClick={() => setShowDialog(!showDialog)}
+                  type="button"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </fieldset>
+          </form>
+        </main>
+      </div>
+    </>
   );
 }

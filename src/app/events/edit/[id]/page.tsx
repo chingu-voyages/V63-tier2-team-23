@@ -3,7 +3,7 @@ import { AppDispatch } from "@/store";
 import { authSelector } from "@/store/slice/auth";
 import { eventsSelector, UpdateEvent } from "@/store/slice/event";
 import { getEventById, updateEvent } from "@/store/slice/event/action";
-import { type FormEvent, Suspense, useEffect, useState } from "react";
+import { type FormEvent, Suspense, useRef, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
@@ -23,6 +23,17 @@ type ErrorState = {
   capacity: string | null;
 };
 
+type EventFormSnapshot = {
+  title: string;
+  description: string;
+  event_date: string;
+  start_time: string;
+  end_time: string;
+  event_type: string;
+  linkOrLocation: string;
+  capacity: string;
+};
+
 function EditEventContent() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -31,6 +42,9 @@ function EditEventContent() {
   const { currentEvent, fetchCurrentEventStatus, updateEventStatus } = useSelector(eventsSelector);
 
   const [selectedEventType, setSelectedEventType] = useState<string | null>(null);
+  const [descriptionInput, setDescriptionInput] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const initialValuesRef = useRef<EventFormSnapshot | null>(null);
   const [errors, setErrors] = useState<ErrorState>({
     capacity: null,
     date: null,
@@ -55,6 +69,25 @@ function EditEventContent() {
   }, [initialized, status, id, appDispatch]);
 
   useEffect(() => {
+    if (currentEvent && currentEvent.id === id) {
+      const initialType = currentEvent.event_type === "online" ? "Online" : "In-person";
+      initialValuesRef.current = {
+        title: currentEvent.title,
+        description: currentEvent.description ?? "",
+        event_date: currentEvent.event_date,
+        start_time: currentEvent.start_time.slice(0, 5),
+        end_time: currentEvent.end_time.slice(0, 5),
+        event_type: initialType,
+        linkOrLocation:
+          currentEvent.event_type === "online"
+            ? (currentEvent.meeting_link ?? "")
+            : (currentEvent.location ?? ""),
+        capacity: currentEvent.capacity !== null ? String(currentEvent.capacity) : "",
+      };
+    }
+  }, [currentEvent, id]);
+
+  useEffect(() => {
     if (!showDialog) return;
 
     const prevOverflow = document.body.style.overflow;
@@ -72,6 +105,39 @@ function EditEventContent() {
   const isEventLoaded = currentEvent !== null && currentEvent.id === id;
   const eventType =
     selectedEventType ?? (currentEvent?.event_type === "online" ? "Online" : "In-person");
+
+  const descriptionValue = descriptionInput ?? currentEvent?.description ?? "";
+
+  function handleCancel() {
+    if (!formRef.current || !initialValuesRef.current) {
+      router.push(`/events/${id}`);
+      return;
+    }
+
+    const formData = new FormData(formRef.current);
+    const currentType = (formData.get("event_type") as string) ?? "";
+    const currentLinkOrLocation =
+      currentType === "Online"
+        ? ((formData.get("link") as string) ?? "")
+        : ((formData.get("location") as string) ?? "");
+
+    const initial = initialValuesRef.current;
+    const hasChanges =
+      ((formData.get("title") as string) ?? "") !== initial.title ||
+      ((formData.get("description") as string) ?? "") !== initial.description ||
+      ((formData.get("event_date") as string) ?? "") !== initial.event_date ||
+      ((formData.get("start_time") as string) ?? "").slice(0, 5) !== initial.start_time ||
+      ((formData.get("end_time") as string) ?? "").slice(0, 5) !== initial.end_time ||
+      currentType !== initial.event_type ||
+      currentLinkOrLocation !== initial.linkOrLocation ||
+      ((formData.get("capacity") as string) ?? "") !== initial.capacity;
+
+    if (hasChanges) {
+      setShowDialog(true);
+    } else {
+      router.push(`/events/${id}`);
+    }
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -255,6 +321,7 @@ function EditEventContent() {
             </div>
           ) : (
             <form
+              ref={formRef}
               key={currentEvent.id}
               noValidate={true}
               onSubmit={handleSubmit}
@@ -287,6 +354,10 @@ function EditEventContent() {
                     label="Description"
                     type="textarea"
                     placeholder="A relaxed morning of design conversation and good coffee."
+                    value={descriptionValue}
+                    onChange={(e) => {
+                      setDescriptionInput(e.currentTarget.value);
+                    }}
                     error={Boolean(errors.description)}
                   />
                   {errors.description && (
@@ -410,7 +481,7 @@ function EditEventContent() {
                   <Button
                     variant="secondary"
                     className={`${updateEventStatus === "loading" ? "hidden" : ""} tablet:w-45`}
-                    onClick={() => setShowDialog(true)}
+                    onClick={handleCancel}
                     type="button"
                   >
                     Cancel

@@ -1,10 +1,11 @@
 "use client";
+
 import { ComponentPropsWithoutRef } from "react";
 import Text from "@/components/Text/Text";
 import Link from "next/link";
 import Event from "./Event";
 
-type EventCardOwnProps = Omit<Event, "capacity" | "description"> & {
+type EventCardOwnProps = Omit<Event, "capacity" | "description" | "link"> & {
   to: string;
 };
 
@@ -24,7 +25,6 @@ type EventCardProps = EventCardOwnProps &
  * | `start` | `string` | The start time |
  * | `end` | `string` | The end time |
  * | `location` | `string` | The physical location (optional) |
- * | `link` | `string` | An external link (optional) |
  * | `to` | `string` | The route for the "View event" link |
  * | `className` | `string` | Optional extra CSS classes |
  *
@@ -33,7 +33,7 @@ type EventCardProps = EventCardOwnProps &
  * **Examples**
  *
  * ```tsx
- * <EventCard type="online" title="Design & coffee" date="Sat, 21 Nov 2026" start="10:00" end="12:00" link="https://meet.example.com" to="/events/1" />
+ * <EventCard type="online" title="Design & coffee" date="Sat, 21 Nov 2026" start="10:00" end="12:00" location="Online meeting" to="/events/1" />
  * <EventCard type="in-person" title="Workshop" date="Sat, 21 Nov 2026" start="14:00" end="16:00" location="Room 204" to="/events/2" />
  * ```
  */
@@ -44,31 +44,37 @@ export default function EventCard({
   start,
   end,
   location,
-  link,
   to,
   className,
   ...props
 }: EventCardProps) {
+  const eventLocation = location ?? (type === "online" ? "Online meeting" : "");
+
   return (
     <div
-      className={`inline-flex flex-col items-start gap-y-3 rounded-medium border border-outline-variant bg-surface p-6 shadow-card ${className}`}
+      className={`flex flex-col items-start gap-y-3 rounded-medium border border-outline-variant bg-surface p-6 shadow-card ${className ?? ""}`}
       {...props}
     >
       <Text type="caption" className="text-primary">
         {type === "online" ? "Online" : "In-person"}
       </Text>
+
       <Text type="headline" className="text-on-surface">
         {title}
       </Text>
-      <div className="text-on-surface">
-        <Text>{date}</Text>·
+
+      <div className="flex flex-wrap items-center gap-x-1 text-on-surface">
+        <Text>{date}</Text>
+        <Text>{"·"}</Text>
         <Text>
-          {start} – {end}
+          {start} {"–"} {end}
         </Text>
       </div>
-      <Text className="text-on-surface-variant">{location ? location : link!}</Text>
+
+      {eventLocation && <Text className="text-on-surface-variant">{eventLocation}</Text>}
+
       <Link href={to} className="text-primary">
-        <Text type="label">View event →</Text>
+        <Text type="label">View event {"→"}</Text>
       </Link>
     </div>
   );

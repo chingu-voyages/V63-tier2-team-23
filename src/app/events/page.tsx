@@ -38,9 +38,9 @@ export default function EventListPage() {
           </Text>
 
           <nav aria-label="Main navigation" className="flex items-center gap-8">
-            <a href="/events" aria-current="page" className="text-label text-on-surface-variant">
+            <Button variant="text" className="text-on-surface-variant">
               My events
-            </a>
+            </Button>
 
             <Button
               variant="text"

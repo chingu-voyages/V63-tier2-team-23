@@ -13,6 +13,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${inter.className} ${manrope.className}`}>
       <body>
         <StoreProvider>{children}</StoreProvider>
+        <div id="dialog"></div>
       </body>
     </html>
   );

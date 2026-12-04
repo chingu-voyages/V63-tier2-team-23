@@ -6,6 +6,7 @@ import {
   createEvent,
   updateEvent as updateEventAction,
 } from "@/store/slice/event/action";
+import type { RootState } from "@/store";
 
 export type Event = Tables<"events">;
 export type CreateEvent = TablesInsert<"events">;
@@ -86,8 +87,10 @@ const eventSlice = createSlice({
       .addCase(createEvent.rejected, (state) => {
         state.createEventStatus = "idle";
       })
-      .addCase(createEvent.fulfilled, (state) => {
+      .addCase(createEvent.fulfilled, (state, action) => {
         state.createEventStatus = "idle";
+        state.list = [...state.list, action.payload];
+        state.currentEvent = action.payload;
       })
       .addCase(updateEventAction.pending, (state) => {
         state.updateEventStatus = "loading";
@@ -102,4 +105,6 @@ const eventSlice = createSlice({
 });
 
 export const eventsReducer = eventSlice.reducer;
+export const eventsSelector = (state: RootState) => state.events;
+
 export const { addEvent, addEvents, updateEvent, removeEvent } = eventSlice.actions;

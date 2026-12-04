@@ -3,7 +3,6 @@ import {
   type Event,
   type CreateEvent,
   UpdateEvent,
-  addEvent,
   updateEvent as updateEventInState,
   removeEvent,
 } from "@/store/slice/event";
@@ -34,19 +33,15 @@ export const getEventById = createAsyncThunk<Event, { id: string }, ThunkExtras>
   },
 );
 
-export const createEvent = createAsyncThunk<null, CreateEvent, ThunkExtras>(
+export const createEvent = createAsyncThunk<Event, CreateEvent, ThunkExtras>(
   "events/createEvent",
-  async (
-    event: CreateEvent,
-    { extra: { supabaseClient }, dispatch, fulfillWithValue, rejectWithValue },
-  ) => {
+  async (event: CreateEvent, { extra: { supabaseClient } }) => {
     const response = await supabaseClient.from("events").insert(event).select("*").single();
 
-    if (response.status === 200) {
-      dispatch(addEvent(event as Event));
-      return fulfillWithValue(null);
-    }
-    return rejectWithValue(null);
+    if (response.error) throw response.error;
+    if (!response.data) throw new Error("No event data returned after creation.");
+
+    return response.data;
   },
 );
 

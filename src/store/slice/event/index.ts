@@ -12,7 +12,7 @@ export type Event = Tables<"events">;
 export type CreateEvent = TablesInsert<"events">;
 export type UpdateEvent = TablesUpdate<"events">;
 
-type EventRequestStatus = "idle" | "loading";
+type EventRequestStatus = "idle" | "loading" | "failed";
 
 type EventState = {
   list: Event[];
@@ -71,7 +71,7 @@ const eventSlice = createSlice({
         state.fetchEventsStatus = "idle";
       })
       .addCase(getEvents.rejected, (state) => {
-        state.fetchEventsStatus = "idle";
+        state.fetchEventsStatus = "failed";
       })
       .addCase(getEventById.fulfilled, (state, action) => {
         state.currentEvent = action.payload;

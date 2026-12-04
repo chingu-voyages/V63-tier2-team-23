@@ -24,9 +24,7 @@ function formatDate(date: string) {
 
 function formatTime(time: string) {
   const [hours, minutes] = time.split(":").map(Number);
-  const period = hours >= 12 ? "PM" : "AM";
-  const displayHours = hours % 12 || 12;
-  return `${displayHours}:${String(minutes).padStart(2, "0")} ${period}`;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
 
 export default function EventListPage() {
@@ -82,7 +80,7 @@ export default function EventListPage() {
               variant="text"
               type="button"
               onClick={handleLogout}
-              disabled={status === "loading"}
+              disabled={status === "loading" || isLoggingOut}
               className="bg-transparent p-0! text-on-surface-variant disabled:opacity-60"
             >
               {isLoggingOut ? "Logging out..." : "Log out"}
@@ -93,25 +91,39 @@ export default function EventListPage() {
 
       <main className="w-full px-6 pt-6 pb-12 tablet:px-12 tablet:pt-12 desktop:px-22">
         <section aria-labelledby="events-heading">
-          <Text type="label" className="mb-2 block tracking-wide text-primary uppercase">
-            Your workspace
-          </Text>
+          <div className="flex flex-col gap-6 tablet:flex-row tablet:items-center tablet:justify-between">
+            <div>
+              <Text type="label" className="mb-2 block tracking-wide text-primary uppercase">
+                Your workspace
+              </Text>
 
-          <h1 id="events-heading">
-            <Text type="title" className="block text-on-background">
-              My events
-            </Text>
-          </h1>
+              <h1 id="events-heading">
+                <Text type="title" className="block text-on-background">
+                  My events
+                </Text>
+              </h1>
 
-          <Text type="body" className="mt-1 block text-on-surface-variant">
-            Make space for something good.
-          </Text>
+              <Text type="body" className="mt-1 block text-on-surface-variant">
+                Your gatherings, all in one place.
+              </Text>
+            </div>
+
+            {fetchEventsStatus !== "loading" &&
+              fetchEventsStatus !== "failed" &&
+              list.length > 0 && (
+                <Button
+                  variant="primary"
+                  type="button"
+                  className="h-13 w-full px-6 tablet:w-[198px]"
+                  onClick={() => router.push("/events/new")}
+                >
+                  Create event
+                </Button>
+              )}
+          </div>
 
           {fetchEventsStatus === "loading" ? (
-            <div
-              role="status"
-              className="mt-6 rounded-large border border-outline-variant bg-surface p-6 tablet:p-12"
-            >
+            <div role="status" className="mt-6 rounded-medium bg-surface-variant px-4 py-4">
               <Text type="body" className="text-on-surface-variant">
                 Loading your events...
               </Text>
@@ -160,7 +172,7 @@ export default function EventListPage() {
               </Button>
             </div>
           ) : (
-            <div className="mt-6 grid grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-6 tablet:grid-cols-2">
               {list.map((event) => (
                 <EventCard
                   key={event.id}
@@ -170,10 +182,7 @@ export default function EventListPage() {
                   start={formatTime(event.start_time)}
                   end={formatTime(event.end_time)}
                   location={
-                    event.event_type === "online" ? undefined : (event.location ?? undefined)
-                  }
-                  link={
-                    event.event_type === "online" ? (event.meeting_link ?? undefined) : undefined
+                    event.event_type === "online" ? "Online meeting" : (event.location ?? undefined)
                   }
                   to={`/events/${event.id}`}
                 />

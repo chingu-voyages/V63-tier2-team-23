@@ -53,7 +53,7 @@ export default function ConfirmationDialog({
 }: ConfirmationDialogProps) {
   return (
     <div
-      className={`${kind === "create" ? "border" : "border-0"} inline-flex flex-col gap-4 rounded-large p-6 shadow-dialog ${className}`}
+      className={`${kind === "create" ? "border" : "border-0"} inline-flex max-w-111 min-w-93 flex-col gap-4 rounded-large bg-surface p-6 shadow-dialog ${className}`}
       {...props}
     >
       <Text type="headline" className="text-on-surface">

@@ -3,79 +3,110 @@ import Button from "@/components/Button/Button";
 import Field from "@/components/Field/Field";
 import Text from "@/components/Text/Text";
 import Link from "next/link";
-import { useAuth } from "@/libs/auth/useAuth";
-import { Credentials } from "@/libs/auth/AuthProvider";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useReducer, type FormEvent, useEffect } from "react";
+import { authSelector } from "@/store/slice/auth";
+import { useSelector, useDispatch } from "react-redux";
+import { signUp } from "@/store/slice/auth/actions";
+import { AppDispatch } from "@/store";
 
-export default function SignupPage() {
-  const { session, signUp } = useAuth();
-  const { push } = useRouter();
-  const [userExistError, setUserExistError] = useState(false);
-  const [passwordError, setPasswordError] = useState(false);
-  const [confirmPasswordError, setConfirmPasswordError] = useState(false);
-  const [invalidEmailError, setInvalidEmailError] = useState(false);
-  const [emptyFieldError, setEmptyFieldError] = useState<string[]>([]);
+type FieldErrorState = {
+  email: string | null;
+  password: string | null;
+  confirmPassword: string | null;
+};
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    setUserExistError(false);
-    setPasswordError(false);
-    setConfirmPasswordError(false);
-    setInvalidEmailError(false);
-    setEmptyFieldError([]);
-    const formData = new FormData(e.currentTarget);
-    const form = Object.fromEntries(formData.entries()) as {
-      email: string;
-      password: string;
-      confirmPassword: string;
+type ErrorAction =
+  | {
+      type: "USER_ALREADY_EXIST";
+    }
+  | {
+      type: "SET_ERRORS";
+      payload: FieldErrorState;
     };
 
-    const emptyFields: string[] = [];
+function fieldErrorReducer(state: FieldErrorState, action: ErrorAction): FieldErrorState {
+  switch (action.type) {
+    case "USER_ALREADY_EXIST":
+      return {
+        email: "An account with this email already exists.",
+        password: null,
+        confirmPassword: null,
+      };
+    case "SET_ERRORS":
+      return action.payload;
+  }
+}
 
-    for (const key in form) {
-      if (form[key as keyof typeof form].length === 0) {
-        emptyFields.push(key);
-      }
+export default function SignupPage() {
+  const { status, error, initialized } = useSelector(authSelector);
+  const router = useRouter();
+  const actionDispatch = useDispatch<AppDispatch>();
+
+  const [errorState, dispatch] = useReducer(fieldErrorReducer, {
+    email: null,
+    password: null,
+    confirmPassword: null,
+  });
+
+  useEffect(() => {
+    if (error === "user_already_exists") {
+      dispatch({ type: "USER_ALREADY_EXIST" });
     }
-    if (emptyFields.length > 0) {
-      setEmptyFieldError(emptyFields);
-      return;
+  }, [error]);
+
+  useEffect(() => {
+    if (status === "authenticated") {
+      router.replace("/events");
     }
+  }, [router, status]);
 
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-    if (!emailRegex.test(form.email)) {
-      setInvalidEmailError(true);
-      return;
-    }
-
-    if (form.confirmPassword !== form.password) {
-      setConfirmPasswordError(true);
-      return;
-    }
-
-    if (form.password.length < 8) {
-      setPasswordError(true);
-      return;
-    }
-
-    const response = await signUp({
-      email: form.email,
-      password: form.password,
-    } as Credentials);
-
-    if (response.error !== null && response.error === "user_already_exists") {
-      setUserExistError(true);
-      return;
-    }
-
-    push("/events");
+  if (!initialized || status === "authenticated") {
+    return null;
   }
 
-  if (session !== null) {
-    push("/events");
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
+    const form = {
+      email: String(formData.get("email") ?? "").trim(),
+      password: String(formData.get("password") ?? ""),
+      confirmPassword: String(formData.get("confirmPassword") ?? ""),
+    };
+
+    const errors: FieldErrorState = {
+      email: null,
+      password: null,
+      confirmPassword: null,
+    };
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+    if (!form.email) {
+      errors.email = "Enter your email address.";
+    } else if (!emailRegex.test(form.email)) {
+      errors.email = "Enter a valid email address.";
+    }
+
+    if (!form.password) {
+      errors.password = "Enter a password of at least 8 characters.";
+    } else if (form.password.length < 8) {
+      errors.password = "Use at least 8 characters.";
+    }
+
+    if (!form.confirmPassword) {
+      errors.confirmPassword = "Confirm your password.";
+    } else if (form.password && form.confirmPassword !== form.password) {
+      errors.confirmPassword = "Re-enter the same password.";
+    }
+
+    const hasErrors = Object.values(errors).some((error) => error !== null);
+
+    dispatch({ type: "SET_ERRORS", payload: errors });
+
+    if (hasErrors) return;
+
+    actionDispatch(signUp({ email: form.email as string, password: form.password }));
   }
 
   return (
@@ -85,7 +116,7 @@ export default function SignupPage() {
           event planner
         </Text>
       </header>
-      <main className="justify-center gap-16 p-6 tablet:p-12 desktop:flex">
+      <main className="mx-auto max-w-[1152px] justify-center gap-16 p-6 tablet:p-12 desktop:flex">
         <div className="hidden w-120 flex-col items-start gap-6 rounded-xlarge bg-secondary p-10 desktop:flex">
           <Text type="caption" className="text-on-secondary">
             A LITTLE PLANNING. A GREAT EVENT.
@@ -116,21 +147,11 @@ export default function SignupPage() {
                 className="w-full"
                 id="email"
                 name="email"
-                error={userExistError || invalidEmailError || emptyFieldError.includes("email")}
+                error={errorState.email ? true : false}
               />
-              {userExistError && (
+              {errorState.email && (
                 <Text type="caption" className="text-error">
-                  An account with this email already exists.
-                </Text>
-              )}
-              {invalidEmailError && (
-                <Text type="caption" className="text-error">
-                  Enter a valid email address.
-                </Text>
-              )}
-              {emptyFieldError.includes("email") && (
-                <Text type="caption" className="text-error">
-                  Enter your email address.
+                  {errorState.email}
                 </Text>
               )}
             </div>
@@ -142,16 +163,11 @@ export default function SignupPage() {
                 className="w-full"
                 id="password"
                 name="password"
-                error={passwordError || emptyFieldError.includes("password")}
+                error={errorState.password ? true : false}
               />
-              {passwordError && (
+              {errorState.password && (
                 <Text type="caption" className="text-error">
-                  Use at least 8 characters.
-                </Text>
-              )}
-              {emptyFieldError.includes("password") && (
-                <Text type="caption" className="text-error">
-                  Enter a password of at least 8 characters.
+                  {errorState.password}
                 </Text>
               )}
             </div>
@@ -163,92 +179,18 @@ export default function SignupPage() {
                 className="w-full"
                 name="confirmPassword"
                 id="confirmPassword"
-                error={confirmPasswordError || emptyFieldError.includes("confirmPassword")}
+                error={errorState.confirmPassword ? true : false}
               />
-              {confirmPasswordError && (
+              {errorState.confirmPassword && (
                 <Text type="caption" className="text-error">
-                  Re-enter the same password.
-                </Text>
-              )}
-              {emptyFieldError.includes("confirmPassword") && (
-                <Text type="caption" className="text-error">
-                  Confirm your password.
+                  {errorState.confirmPassword}
                 </Text>
               )}
             </div>
-            <Button variant="primary" type="submit">
-              Sign up
+            <Button variant="primary" type="submit" disabled={status === "loading"}>
+              Sign up {status === "loading" ? "..." : ""}
             </Button>
           </form>
-          {/* <form noValidate className="flex flex-col gap-5" action={handleSubmit}>
-            <div className="flex flex-col gap-2">
-              <Field
-                label="Email"
-                placeholder="you@example.com"
-                className="w-full"
-                id="email"
-                name="email"
-                error={userExistError}
-              />
-              {userExistError && (
-                <Text type="caption" className="text-error">
-                  An account with this email already exists.
-                </Text>
-              )}
-
-              {invalidEmailError && (
-                <Text type="caption" className="text-error">
-                  Enter a valid email address.
-                </Text>
-              )}
-              {emptyFieldError.includes("email") && (
-                <Text type="caption" className="text-error">
-                  Enter your email address.
-                </Text>
-              )}
-            </div>
-            <div className="flex flex-col gap-2">
-              <Field
-                label="Password"
-                placeholder="Enter password"
-                className="w-full"
-                id="password"
-                name="password"
-              />
-              {passwordError && (
-                <Text type="caption" className="text-error">
-                  Use at least 8 characters.
-                </Text>
-              )}
-              {emptyFieldError.includes("password") && (
-                <Text type="caption" className="text-error">
-                  Enter a password of at least 8 characters.
-                </Text>
-              )}
-            </div>
-            <div className="flex flex-col gap-2">
-              <Field
-                label="Confirm Password"
-                placeholder="Re-enter password"
-                className="w-full"
-                id="confirmPassword"
-                name="confirmPassword"
-              />
-              {confirmPasswordError && (
-                <Text type="caption" className="text-error">
-                  Re-enter the same password.
-                </Text>
-              )}
-              {emptyFieldError.includes("confirmPassword") && (
-                <Text type="caption" className="text-error">
-                  Confirm your password.
-                </Text>
-              )}
-            </div>
-            <Button variant="primary" type="submit">
-              Sign up
-            </Button>
-          </form> */}
           <div className="mt-6 flex flex-col gap-1">
             <Text type="body" className="text-on-surface-variant">
               Already have an account?

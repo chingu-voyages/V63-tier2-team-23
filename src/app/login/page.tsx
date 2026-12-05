@@ -1,57 +1,54 @@
 "use client";
-import { useState, type FormEvent, type ChangeEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useAuth } from "@/libs/auth/useAuth";
-import type { Credentials } from "@/libs/auth/AuthProvider";
 import Text from "@/components/Text/Text";
 import Field from "@/components/Field/Field";
 import Feedback from "@/components/Feedback/Feedback";
 import Button from "@/components/Button/Button";
+import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch } from "@/store";
+import { authSelector } from "@/store/slice/auth";
+import { logIn } from "@/store/slice/auth/actions";
 
 export default function LoginPage() {
-  const { session, signIn } = useAuth();
-  const { push } = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const { status, error, initialized } = useSelector(authSelector);
+  const appDispatch = useDispatch<AppDispatch>();
+  const router = useRouter();
+  const [errorField, setErrorField] = useState<string[]>([]);
 
-  const [fieldErrors, setFieldErrors] = useState({
-    email: "",
-    password: "",
-  });
-  const [authError, setAuthError] = useState("");
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setAuthError("");
-
-    const newErrors = {
-      email: email.trim() === "" ? "Enter your email address." : "",
-      password: password.trim() === "" ? "Enter your password." : "",
-    };
-
-    setFieldErrors(newErrors);
-    if (newErrors.email || newErrors.password) {
-      return;
+  useEffect(() => {
+    if (status === "authenticated") {
+      router.replace("/events");
     }
-    setIsSubmitting(true);
+  }, [router, status]);
 
-    const response = await signIn({ email, password } as Credentials);
-
-    setIsSubmitting(false);
-
-    if (response.error) {
-      setAuthError("Invalid email or password.");
-      return;
-    }
-    push("/events");
+  if (!initialized || status === "authenticated") {
+    return null;
   }
 
-  if (session !== null) {
-    push("/events");
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const form = new FormData(event.currentTarget);
+    const required: string[] = [];
+    for (const [key, value] of form.entries()) {
+      if ((value as string).length == 0) {
+        required.push(key);
+      }
+    }
+
+    setErrorField(required);
+    if (required.length > 0) return;
+
+    appDispatch(
+      logIn({
+        email: form.get("email")! as string,
+        password: form.get("password")! as string,
+      }),
+    );
   }
+
   return (
     <div className="min-h-screen bg-background">
       <header className="flex h-20 flex-col justify-center px-6 tablet:px-12">
@@ -85,7 +82,7 @@ export default function LoginPage() {
             </Text>
           </div>
 
-          {authError && <Feedback type="error" message={authError} />}
+          {error && <Feedback type="error" message={"Invalid email or password."} />}
 
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
             <div className="flex flex-col gap-1">
@@ -96,17 +93,12 @@ export default function LoginPage() {
                 label="Email"
                 placeholder="you@example.com"
                 className="w-full"
-                value={email}
-                error={Boolean(fieldErrors.email)}
+                error={errorField.includes("email")}
                 required
-                onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                  setEmail(e.target.value);
-                  if (fieldErrors.email) setFieldErrors({ ...fieldErrors, email: "" });
-                }}
               />
-              {fieldErrors.email && (
+              {errorField.includes("email") && (
                 <Text type="caption" className="text-error">
-                  {fieldErrors.email}
+                  Enter your email address.
                 </Text>
               )}
             </div>
@@ -118,22 +110,17 @@ export default function LoginPage() {
                 label="Password"
                 placeholder="Enter password"
                 className="w-full"
-                value={password}
-                error={Boolean(fieldErrors.password)}
+                error={errorField.includes("password")}
                 required
-                onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                  setPassword(e.target.value);
-                  if (fieldErrors.password) setFieldErrors({ ...fieldErrors, password: "" });
-                }}
               />
-              {fieldErrors.password && (
+              {errorField.includes("password") && (
                 <Text type="caption" className="text-error">
-                  {fieldErrors.password}
+                  Enter your password.
                 </Text>
               )}
             </div>
-            <Button variant="primary" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Logging in ..." : "Log in"}
+            <Button variant="primary" type="submit" disabled={status === "loading"}>
+              {status === "loading" ? "Logging in ..." : "Log in"}
             </Button>
           </form>
           <div className="mt-6 flex flex-col gap-1">

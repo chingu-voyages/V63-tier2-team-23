@@ -1,27 +1,66 @@
 import SignupPage from "@/app/signup/page";
-import { mockUseAuth } from "@/libs/auth/mock/mockUseAuth";
-import { render, waitFor, screen } from "@testing-library/react";
+import { waitFor, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { vi } from "vitest";
+import { render as renderWithStoreProvider, createMockSupabaseClient } from "@/test/test-utils";
+import { AuthApiError, type AuthUser, type AuthSession } from "@supabase/supabase-js";
+import { makeStore } from "@/store";
+import { signUp } from "@/store/slice/auth/actions";
+import { sessionChanged } from "@/store/slice/auth";
 
-const push = vi.fn();
+// const push = vi.fn();
+const replace = vi.fn();
+const mockUser = {
+  id: "11111111-1111-1111-1111-111111111111",
+  aud: "authenticated",
+  app_metadata: { provider: "email", providers: ["email"] },
+  user_metadata: {},
+  created_at: "2026-01-01T00:00:00Z",
+  email: "example@example.com",
+} satisfies AuthUser;
+
+const mockSession = {
+  access_token: "test-access-token",
+  refresh_token: "test-refresh-token",
+  expires_in: 3600,
+  token_type: "bearer",
+  user: mockUser,
+} satisfies AuthSession;
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push }),
+  useRouter: () => ({ replace }),
 }));
 
-vi.mock("@/libs/auth/useAuth", () => ({
-  useAuth: vi.fn(),
-}));
+let store: ReturnType<typeof makeStore>;
+let supabaseClient: ReturnType<typeof createMockSupabaseClient>;
+
+beforeEach(() => {
+  supabaseClient = createMockSupabaseClient();
+  store = makeStore(supabaseClient);
+  store.dispatch(sessionChanged(null));
+  replace.mockClear();
+});
 
 describe("Sign Up", () => {
+  it("does not render the form while checking the session", () => {
+    const loadingStore = makeStore(createMockSupabaseClient());
+    const { container } = renderWithStoreProvider(<SignupPage />, { store: loadingStore });
+
+    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByRole("button", { name: /Sign up/ })).not.toBeInTheDocument();
+  });
+
   describe("When I am already logged in", () => {
     it("should redirect me to the Events List Page", async () => {
-      mockUseAuth();
-      push.mockClear();
-      render(<SignupPage />);
+      store.dispatch(
+        signUp.fulfilled(mockUser, "...", {
+          email: mockUser.email!,
+          password: "password",
+        }),
+      );
+      renderWithStoreProvider(<SignupPage />, { store });
 
-      expect(push).toHaveBeenCalledExactlyOnceWith("/events");
+      await waitFor(() => expect(replace).toHaveBeenCalledExactlyOnceWith("/events"));
     });
   });
 
@@ -30,17 +69,15 @@ describe("Sign Up", () => {
       email: "example@example.com",
       password: "password",
     };
-    mockUseAuth({
-      signUp: vi.fn().mockReturnValue({
-        data: {
-          session: null,
-          user: null,
-        },
-        error: "user_already_exists",
-      }),
+    vi.mocked(supabaseClient.auth.signUp).mockResolvedValue({
+      data: {
+        session: null,
+        user: null,
+      },
+      error: new AuthApiError("User already exists", 400, "user_already_exists"),
     });
 
-    render(<SignupPage />);
+    renderWithStoreProvider(<SignupPage />, { store });
 
     const emailField = screen.getByLabelText("Email *");
     const passwordField = screen.getByLabelText("Password *");
@@ -60,8 +97,7 @@ describe("Sign Up", () => {
 
   describe("Validation", () => {
     it("should show an inline error message when I submit with a password that is less than 8 characters", async () => {
-      mockUseAuth();
-      render(<SignupPage />);
+      renderWithStoreProvider(<SignupPage />, { store });
 
       const emailField = screen.getByLabelText("Email *");
       const signUpButton = screen.getByRole("button", { name: /Sign up/ });
@@ -77,10 +113,7 @@ describe("Sign Up", () => {
     });
 
     it("should show an error message when I submit with password and confirm password not matching", async () => {
-      mockUseAuth({
-        signUp: vi.fn(),
-      });
-      render(<SignupPage />);
+      renderWithStoreProvider(<SignupPage />, { store });
 
       const emailField = screen.getByLabelText("Email *");
       const passwordField = screen.getByLabelText("Password *");
@@ -100,8 +133,7 @@ describe("Sign Up", () => {
     });
 
     it("should show an error if the email field is invalid", async () => {
-      mockUseAuth({ session: null, signUp: vi.fn() });
-      render(<SignupPage />);
+      renderWithStoreProvider(<SignupPage />, { store });
 
       await userEvent.type(screen.getByLabelText("Email *"), "user@");
       await userEvent.type(screen.getByLabelText("Password *"), "validPass123");
@@ -112,10 +144,7 @@ describe("Sign Up", () => {
     });
 
     it("should show an error message if I submit with an empty field", async () => {
-      mockUseAuth({
-        signUp: vi.fn(),
-      });
-      render(<SignupPage />);
+      renderWithStoreProvider(<SignupPage />, { store });
 
       const signUpButton = screen.getByRole("button", { name: /Sign up/ });
 
@@ -135,18 +164,18 @@ describe("Sign Up", () => {
 
   it("should create an account and redirect me to the events page after I successfully create an account", async () => {
     const credentials = {
-      email: "example.com",
+      email: "example@example.com",
       password: "password",
     };
-    mockUseAuth({
-      signUp: vi.fn().mockReturnValue({
-        session: {},
-        user: {},
-        error: null,
-      }),
+    vi.mocked(supabaseClient.auth.signUp).mockResolvedValue({
+      data: {
+        session: mockSession,
+        user: mockUser,
+      },
+      error: null,
     });
 
-    render(<SignupPage />);
+    renderWithStoreProvider(<SignupPage />, { store });
 
     const emailField = screen.getByLabelText("Email *");
     const passwordField = screen.getByLabelText("Password *");
@@ -158,8 +187,8 @@ describe("Sign Up", () => {
     await userEvent.type(confirmPasswordField, credentials.password);
     await userEvent.click(signUpButton);
 
-    waitFor(() => {
-      expect(push).toHaveBeenCalledWith("/events");
+    await waitFor(() => {
+      expect(replace).toHaveBeenCalledWith("/events");
     });
   });
 });

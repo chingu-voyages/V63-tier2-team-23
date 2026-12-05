@@ -116,7 +116,7 @@ export default function SignupPage() {
           event planner
         </Text>
       </header>
-      <main className="justify-center gap-16 p-6 tablet:p-12 desktop:flex">
+      <main className="mx-auto max-w-[1152px] justify-center gap-16 p-6 tablet:p-12 desktop:flex">
         <div className="hidden w-120 flex-col items-start gap-6 rounded-xlarge bg-secondary p-10 desktop:flex">
           <Text type="caption" className="text-on-secondary">
             A LITTLE PLANNING. A GREAT EVENT.

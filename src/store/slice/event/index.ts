@@ -12,7 +12,7 @@ export type Event = Tables<"events">;
 export type CreateEvent = TablesInsert<"events">;
 export type UpdateEvent = TablesUpdate<"events">;
 
-type EventRequestStatus = "idle" | "loading" | "failed";
+type EventRequestStatus = "idle" | "loading" | "succeeded" | "failed";
 
 type EventState = {
   list: Event[];
@@ -38,6 +38,9 @@ const eventSlice = createSlice({
   name: "events",
   initialState: initialState,
   reducers: {
+    clearCurrentEvent: (state) => {
+      return { ...state, fetchCurrentEventStatus: "idle", currentEvent: null };
+    },
     setCurrentEventStatus: (state, action) => {
       return { ...state, currentEvent: action.payload };
     },
@@ -75,10 +78,14 @@ const eventSlice = createSlice({
       })
       .addCase(getEventById.fulfilled, (state, action) => {
         state.currentEvent = action.payload;
-        state.fetchCurrentEventStatus = "idle";
+        state.fetchCurrentEventStatus = "succeeded";
       })
       .addCase(getEventById.rejected, (state) => {
-        state.fetchCurrentEventStatus = "idle";
+        state.fetchCurrentEventStatus = "failed";
+        state.currentEvent = null;
+      })
+      .addCase(getEventById.pending, (state) => {
+        state.fetchCurrentEventStatus = "loading";
         state.currentEvent = null;
       })
       .addCase(createEvent.pending, (state) => {
@@ -107,4 +114,5 @@ const eventSlice = createSlice({
 export const eventsReducer = eventSlice.reducer;
 export const eventsSelector = (state: RootState) => state.events;
 
-export const { addEvent, addEvents, updateEvent, removeEvent } = eventSlice.actions;
+export const { addEvent, addEvents, updateEvent, removeEvent, clearCurrentEvent } =
+  eventSlice.actions;

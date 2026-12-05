@@ -295,7 +295,7 @@ function EditEventContent() {
           </div>
         </header>
 
-        <main className="flex max-w-190 flex-col gap-6 p-5 tablet:p-12 desktop:m-auto">
+        <main className="flex max-w-6xl flex-col gap-6 p-5 tablet:p-12 desktop:m-auto">
           <div className="flex flex-col gap-2">
             <Text type="caption" className="text-primary">
               UPDATE YOUR GATHERING

@@ -145,7 +145,23 @@ describe("Attendee", () => {
       expect(store.getState().attendee.updateAttendeeStatus).toBe("succeeded");
       expect(store.getState().attendee.updateAttendeeError).toBeNull();
     });
-    it("sets the status to failed with the error message when the request fails", async () => {});
+    it("sets the status to failed with the error message when the request fails", async () => {
+      query.update.mockReturnValueOnce(query);
+      query.eq.mockResolvedValueOnce({
+        error: new AuthApiError("", 401, ""),
+      });
+
+      await store.dispatch(
+        updateAttendee({
+          registration_id: "reg-001",
+          name: "Maya Chen",
+          email: "maya@example.com",
+        }),
+      );
+
+      expect(store.getState().attendee.updateAttendeeStatus).toBe("failed");
+      expect(store.getState().attendee.updateAttendeeError).not.toBeNull();
+    });
   });
 
   describe("getAttendeeByRegId", () => {

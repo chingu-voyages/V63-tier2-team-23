@@ -67,6 +67,10 @@ const attendee = createSlice({
       })
       .addCase(updateAttendee.fulfilled, (state, action) => {
         state.updateAttendeeStatus = "succeeded";
+      })
+      .addCase(updateAttendee.rejected, (state, action) => {
+        state.updateAttendeeStatus = "failed";
+        state.updateAttendeeError = action.payload!;
       }),
 });
 

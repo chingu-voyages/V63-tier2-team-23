@@ -39,7 +39,13 @@ export const addAttendee = createAsyncThunk<
   }
 });
 
-export const updateAttendee = createAsyncThunk<void, UpdateAttendee, ThunkExtras>(
+export const updateAttendee = createAsyncThunk<
+  void,
+  UpdateAttendee,
+  ThunkExtras & {
+    rejectValue: Error;
+  }
+>(
   "attendee/updateAttendee",
   async ({ registration_id, ...body }, { extra: { supabaseClient } }) => {
     const response = await supabaseClient

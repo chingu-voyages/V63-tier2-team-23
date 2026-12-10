@@ -1,11 +1,13 @@
 import { createSlice } from "@reduxjs/toolkit";
-import type { Tables, TablesInsert } from "@/types/database.types";
+import type { Tables, TablesInsert, TablesUpdate } from "@/types/database.types";
 import type { RootState } from "@/store";
-import { getAttendees, addAttendee } from "@/store/slice/attendee/actions";
+import { getAttendees, addAttendee, updateAttendee } from "@/store/slice/attendee/actions";
 
 export type Attendee = Omit<Tables<"attendees">, "created_at" | "registration_number" | "id">;
 
 export type InsertAttendee = Pick<TablesInsert<"attendees">, "event_id" | "email" | "name">;
+
+export type UpdateAttendee = Pick<TablesUpdate<"attendees">, "registration_id" | "name" | "email">;
 
 type RequestStatus = "idle" | "loading" | "succeeded" | "failed";
 
@@ -59,6 +61,12 @@ const attendee = createSlice({
       .addCase(addAttendee.rejected, (state, action) => {
         state.addAttendeeStatus = "failed";
         state.addAttendeeError = action.payload!;
+      })
+      .addCase(updateAttendee.pending, (state) => {
+        state.updateAttendeeStatus = "loading";
+      })
+      .addCase(updateAttendee.fulfilled, (state, action) => {
+        state.updateAttendeeStatus = "succeeded";
       }),
 });
 

@@ -1,5 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { type Attendee, type InsertAttendee } from "@/store/slice/attendee/index";
+import { type Attendee, type InsertAttendee, UpdateAttendee } from "@/store/slice/attendee/index";
 import { type ThunkExtras } from "@/store";
 
 export const getAttendees = createAsyncThunk<
@@ -38,3 +38,19 @@ export const addAttendee = createAsyncThunk<
     throw response.error!;
   }
 });
+
+export const updateAttendee = createAsyncThunk<void, UpdateAttendee, ThunkExtras>(
+  "attendee/updateAttendee",
+  async ({ registration_id, ...body }, { extra: { supabaseClient } }) => {
+    const response = await supabaseClient
+      .from("attendees")
+      .update({ ...body })
+      .eq("registration_id", registration_id);
+
+    if (response.status === 204) {
+      return;
+    } else {
+      throw response.error!;
+    }
+  },
+);

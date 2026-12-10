@@ -87,6 +87,10 @@ const attendee = createSlice({
       })
       .addCase(getAttendeeByRegId.fulfilled, (state) => {
         state.getAttendeeByRegIdStatus = "succeeded";
+      })
+      .addCase(getAttendeeByRegId.rejected, (state, action) => {
+        state.getAttendeeByRegIdStatus = "failed";
+        state.getAttendeeByRegIdError = action.payload!;
       }),
 });
 

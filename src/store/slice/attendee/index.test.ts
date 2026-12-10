@@ -1,6 +1,6 @@
 import { getAttendees } from "@/store/slice/attendee/actions";
 import { vi } from "vitest";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { type SupabaseClient, AuthApiError } from "@supabase/supabase-js";
 import { Database } from "@/types/database.types";
 import { type Attendee } from "@/store/slice/attendee";
 import { makeStore } from "@/store";
@@ -69,7 +69,24 @@ describe("Attendee", () => {
       expect(store.getState().attendee.getAttendeesStatus).toEqual("succeeded");
       expect(store.getState().attendee.getAttendeesError).toEqual(null);
     });
-    it("sets the status to failed and the error property when the request fails", async () => {});
+    it("sets the status to failed and the error property when the request fails", async () => {
+      query.select.mockReturnValueOnce(query);
+      query.eq.mockResolvedValueOnce({
+        data: null,
+        status: 401,
+        statusText: "",
+        error: new AuthApiError("", 401, ""),
+      });
+
+      await store.dispatch(
+        getAttendees({
+          event_id: "event-001",
+        }),
+      );
+
+      expect(store.getState().attendee.getAttendeesError).not.toBeNull();
+      expect(store.getState().attendee.getAttendeesStatus).toBe("failed");
+    });
   });
 
   describe("addAttendee", () => {

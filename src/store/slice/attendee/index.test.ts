@@ -199,6 +199,31 @@ describe("Attendee", () => {
       expect(response).toEqual(mockAttendee);
       expect(store.getState().attendee.getAttendeeByRegIdStatus).toBe("succeeded");
     });
-    it("returns null and sets the status to failed with an error message when the request fails", async () => {});
+    it("returns null and sets the status to failed with an error message when the request fails", async () => {
+      const mockAttendee: Attendee = {
+        registration_id: "001",
+        name: "Maya Chen",
+        email: "maya@example.com",
+        status: "registered",
+      };
+      query.select.mockReturnValue(query);
+      query.eq.mockReturnValueOnce(query).mockReturnValueOnce(query);
+      query.single.mockResolvedValueOnce({
+        error: new AuthApiError("", 401, ""),
+      });
+
+      await expect(
+        store
+          .dispatch(
+            getAttendeeByRegId({
+              registration_id: "001",
+              event_id: "event-001",
+            }),
+          )
+          .unwrap(),
+      ).rejects.toThrow();
+      expect(store.getState().attendee.getAttendeeByRegIdStatus).toBe("failed");
+      expect(store.getState().attendee.getAttendeeByRegIdError).not.toBeNull();
+    });
   });
 });

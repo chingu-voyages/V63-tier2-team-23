@@ -23,6 +23,48 @@ export type Database = {
   };
   public: {
     Tables: {
+      attendees: {
+        Row: {
+          created_at: string;
+          email: string | null;
+          event_id: string;
+          id: number;
+          name: string;
+          registration_id: string | null;
+          registration_number: number;
+          status: Database["public"]["Enums"]["attendee_status"];
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email?: string | null;
+          event_id: string;
+          id?: never;
+          name: string;
+          registration_id?: never;
+          registration_number: number;
+          status?: Database["public"]["Enums"]["attendee_status"];
+        };
+        Update: {
+          created_at?: string;
+          email?: string | null;
+          event_id?: string;
+          id?: never;
+          name?: string;
+          registration_id?: never;
+          registration_number?: number;
+          status?: Database["public"]["Enums"]["attendee_status"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attendees_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: false;
+            referencedRelation: "events";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       events: {
         Row: {
           capacity: number | null;
@@ -77,6 +119,7 @@ export type Database = {
       [_ in never]: never;
     };
     Enums: {
+      attendee_status: "registered" | "cancelled";
       event_type: "in_person" | "online";
     };
     CompositeTypes: {
@@ -192,6 +235,7 @@ export const Constants = {
   },
   public: {
     Enums: {
+      attendee_status: ["registered", "cancelled"],
       event_type: ["in_person", "online"],
     },
   },

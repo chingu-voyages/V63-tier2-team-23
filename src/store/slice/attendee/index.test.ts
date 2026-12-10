@@ -1,4 +1,9 @@
-import { getAttendees, addAttendee, updateAttendee } from "@/store/slice/attendee/actions";
+import {
+  getAttendees,
+  addAttendee,
+  updateAttendee,
+  getAttendeeByRegId,
+} from "@/store/slice/attendee/actions";
 import { vi } from "vitest";
 import { type SupabaseClient, AuthApiError } from "@supabase/supabase-js";
 import { Database } from "@/types/database.types";
@@ -166,7 +171,34 @@ describe("Attendee", () => {
   });
 
   describe("getAttendeeByRegId", () => {
-    it("returns an attendee with the registration id and sets the status to succeeded when the request is fulfilled", async () => {});
+    it("returns an attendee with the registration id and sets the status to succeeded when the request is fulfilled", async () => {
+      const mockAttendee: Attendee = {
+        registration_id: "001",
+        name: "Maya Chen",
+        email: "maya@example.com",
+        status: "registered",
+      };
+      query.select.mockReturnValue(query);
+      query.eq.mockReturnValueOnce(query).mockReturnValueOnce(query);
+      query.single.mockResolvedValueOnce({
+        data: mockAttendee,
+        error: null,
+        status: 200,
+        statusText: "OK",
+      });
+
+      const response: Attendee = await store
+        .dispatch(
+          getAttendeeByRegId({
+            registration_id: "001",
+            event_id: "event-001",
+          }),
+        )
+        .unwrap();
+
+      expect(response).toEqual(mockAttendee);
+      expect(store.getState().attendee.getAttendeeByRegIdStatus).toBe("succeeded");
+    });
     it("returns null and sets the status to failed with an error message when the request fails", async () => {});
   });
 });

@@ -3,7 +3,7 @@ import type { Tables, TablesInsert, TablesUpdate } from "@/types/database.types"
 import type { RootState } from "@/store";
 import { getAttendees, addAttendee, updateAttendee } from "@/store/slice/attendee/actions";
 
-export type Attendee = Omit<Tables<"attendees">, "created_at" | "registration_number" | "id">;
+export type Attendee = Pick<Tables<"attendees">, "registration_id" | "name" | "email" | "status">;
 
 export type InsertAttendee = Pick<TablesInsert<"attendees">, "event_id" | "email" | "name">;
 

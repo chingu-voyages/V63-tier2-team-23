@@ -51,7 +51,8 @@ describe("Attendee", () => {
         },
       ];
 
-      query.select.mockResolvedValueOnce({
+      query.select.mockReturnValueOnce(query);
+      query.eq.mockResolvedValueOnce({
         data: mockAttendees,
         status: 200,
         statusText: "OK",

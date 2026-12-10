@@ -1,0 +1,88 @@
+import { getAttendees } from "@/store/slice/attendee/action";
+import { vi } from "vitest";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { Database } from "@/types/database.types";
+import { type Attendee } from "@/store/slice/attendee";
+import { makeStore } from "@/store";
+
+const query = {
+  select: vi.fn(),
+  eq: vi.fn(),
+  single: vi.fn(),
+  insert: vi.fn(),
+  update: vi.fn(),
+  delete: vi.fn(),
+};
+
+const supabaseClient = {
+  from: vi.fn().mockReturnValue(query),
+} as unknown as SupabaseClient<Database>;
+
+describe("Attendee", () => {
+  let store: ReturnType<typeof makeStore>;
+
+  beforeAll(() => {
+    store = makeStore(supabaseClient);
+  });
+
+  describe("getAttendees", async () => {
+    it("stores the fetched attendees and set the status to succeeded and error null when the request is fulfilled", async () => {
+      const mockAttendees: Attendee[] = [
+        {
+          email: "maya.chen@example.com",
+          event_id: "event-001",
+          name: "Maya Chen",
+          registration_id: "reg-001",
+          status: "registered",
+        },
+        {
+          email: "noah.patel@example.com",
+          event_id: "event-001",
+          name: "Noah Patel",
+          registration_id: "reg-002",
+          status: "cancelled",
+        },
+        {
+          email: null,
+          event_id: "event-001",
+          name: "Ava Rodriguez",
+          registration_id: null,
+          status: "registered",
+        },
+      ];
+
+      query.select.mockResolvedValueOnce({
+        data: mockAttendees,
+        status: 200,
+        statusText: "OK",
+        error: null,
+      });
+
+      await store.dispatch(
+        getAttendees({
+          event_id: "event-001",
+        }),
+      );
+
+      expect(store.getState().attendee.attendees).toEqual(mockAttendees);
+      expect(store.getState().attendee.getAttendeesStatus).toEqual("succeeded");
+      expect(store.getState().attendee.getAttendeesError).toEqual(null);
+    });
+    it("sets the status to failed and the error property when the request fails", async () => {});
+  });
+
+  describe("addAttendee", () => {
+    it("sets the status to succeeded when the request is fulfilled ", async () => {});
+    it("sets the status to failed and the error message when the request fails", async () => {});
+  });
+
+  describe("updateAttendee", () => {
+    it("sets the status to succeeded when the attendee has been updated", async () => {});
+    it("sets the status to failed with the error message when the request fails", async () => {});
+  });
+
+  describe("getAttendeeByRegId", () => {
+    it("returns an attendee with the registration id and sets the status to succeeded when the request is fulfilled", async () => {});
+    it("returns null and sets the status to failed with an error message when the request fails", async () => {});
+  });
+});

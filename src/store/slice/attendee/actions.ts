@@ -47,11 +47,12 @@ export const updateAttendee = createAsyncThunk<
   }
 >(
   "attendee/updateAttendee",
-  async ({ registration_id, ...body }, { extra: { supabaseClient } }) => {
+  async ({ registration_id, event_id, ...body }, { extra: { supabaseClient } }) => {
     const response = await supabaseClient
       .from("attendees")
       .update({ ...body })
-      .eq("registration_id", registration_id);
+      .eq("event_id", event_id!)
+      .eq("registration_id", registration_id!);
 
     if (response.status === 204) {
       return;

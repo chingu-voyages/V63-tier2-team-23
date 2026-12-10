@@ -3,7 +3,7 @@ create type public.attendee_status as enum ('registered', 'cancelled');
 create table public.attendees (
     id bigint generated always as identity primary key ,
     event_id uuid not null references public.events (id) on delete cascade ,
-    registration_number integer not null ,
+    registration_number integer not null default 0,
     registration_id text generated always as (
         case
             when registration_number < 1000 then lpad(registration_number::text, 3, '0')

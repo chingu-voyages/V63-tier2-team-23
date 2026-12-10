@@ -7,7 +7,12 @@ export type Attendee = Omit<Tables<"attendees">, "created_at" | "registration_nu
 
 export type InsertAttendee = Pick<TablesInsert<"attendees">, "event_id" | "email" | "name">;
 
-export type UpdateAttendee = Pick<TablesUpdate<"attendees">, "registration_id" | "name" | "email">;
+export type UpdateAttendee = Pick<
+  TablesUpdate<"attendees">,
+  "name" | "email" | "event_id" | "status"
+> & {
+  registration_id: string;
+};
 
 type RequestStatus = "idle" | "loading" | "succeeded" | "failed";
 
@@ -65,7 +70,7 @@ const attendee = createSlice({
       .addCase(updateAttendee.pending, (state) => {
         state.updateAttendeeStatus = "loading";
       })
-      .addCase(updateAttendee.fulfilled, (state, action) => {
+      .addCase(updateAttendee.fulfilled, (state) => {
         state.updateAttendeeStatus = "succeeded";
       })
       .addCase(updateAttendee.rejected, (state, action) => {

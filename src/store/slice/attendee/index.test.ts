@@ -128,7 +128,7 @@ describe("Attendee", () => {
   describe("updateAttendee", () => {
     it("sets the status to succeeded when the attendee has been updated", async () => {
       query.update.mockReturnValueOnce(query);
-      query.eq.mockResolvedValueOnce({
+      query.eq.mockReturnValueOnce(query).mockResolvedValueOnce({
         status: 204,
         statusText: "",
       });
@@ -139,6 +139,7 @@ describe("Attendee", () => {
           name: "Maya Chen",
           email: "maya@example.com",
           status: "registered",
+          event_id: "event-001",
         }),
       );
 
@@ -147,7 +148,7 @@ describe("Attendee", () => {
     });
     it("sets the status to failed with the error message when the request fails", async () => {
       query.update.mockReturnValueOnce(query);
-      query.eq.mockResolvedValueOnce({
+      query.eq.mockReturnValueOnce(query).mockResolvedValueOnce({
         error: new AuthApiError("", 401, ""),
       });
 

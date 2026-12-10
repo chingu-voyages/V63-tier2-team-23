@@ -42,7 +42,7 @@ export type Database = {
           id?: never;
           name: string;
           registration_id?: never;
-          registration_number: number;
+          registration_number?: number;
           status?: Database["public"]["Enums"]["attendee_status"];
         };
         Update: {

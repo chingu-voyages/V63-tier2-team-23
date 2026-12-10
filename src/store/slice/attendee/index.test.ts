@@ -177,6 +177,7 @@ describe("Attendee", () => {
         name: "Maya Chen",
         email: "maya@example.com",
         status: "registered",
+        event_id: "event-001",
       };
       query.select.mockReturnValue(query);
       query.eq.mockReturnValueOnce(query).mockReturnValueOnce(query);
@@ -200,12 +201,6 @@ describe("Attendee", () => {
       expect(store.getState().attendee.getAttendeeByRegIdStatus).toBe("succeeded");
     });
     it("returns null and sets the status to failed with an error message when the request fails", async () => {
-      const mockAttendee: Attendee = {
-        registration_id: "001",
-        name: "Maya Chen",
-        email: "maya@example.com",
-        status: "registered",
-      };
       query.select.mockReturnValue(query);
       query.eq.mockReturnValueOnce(query).mockReturnValueOnce(query);
       query.single.mockResolvedValueOnce({

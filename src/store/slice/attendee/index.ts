@@ -8,7 +8,10 @@ import {
   getAttendeeByRegId,
 } from "@/store/slice/attendee/actions";
 
-export type Attendee = Pick<Tables<"attendees">, "registration_id" | "name" | "email" | "status">;
+export type Attendee = Pick<
+  Tables<"attendees">,
+  "registration_id" | "name" | "email" | "status" | "event_id"
+>;
 
 export type InsertAttendee = Pick<TablesInsert<"attendees">, "event_id" | "email" | "name">;
 

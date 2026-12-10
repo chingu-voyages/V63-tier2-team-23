@@ -68,7 +68,9 @@ export const getAttendeeByRegId = createAsyncThunk<
     registration_id: string;
     event_id: string;
   },
-  ThunkExtras
+  ThunkExtras & {
+    rejectValue: Error;
+  }
 >(
   "attendee/getAttendeeByRegId",
   async ({ registration_id, event_id }, { extra: { supabaseClient } }) => {

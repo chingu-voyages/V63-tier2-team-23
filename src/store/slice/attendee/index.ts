@@ -1,0 +1,101 @@
+import { createSlice } from "@reduxjs/toolkit";
+import type { Tables, TablesInsert, TablesUpdate } from "@/types/database.types";
+import type { RootState } from "@/store";
+import {
+  getAttendees,
+  addAttendee,
+  updateAttendee,
+  getAttendeeByRegId,
+} from "@/store/slice/attendee/actions";
+
+export type Attendee = Pick<
+  Tables<"attendees">,
+  "registration_id" | "name" | "email" | "status" | "event_id"
+>;
+
+export type InsertAttendee = Pick<TablesInsert<"attendees">, "event_id" | "email" | "name">;
+
+export type UpdateAttendee = Pick<
+  TablesUpdate<"attendees">,
+  "name" | "email" | "event_id" | "status"
+> & {
+  registration_id: string;
+};
+
+type RequestStatus = "idle" | "loading" | "succeeded" | "failed";
+
+type AttendeeState = {
+  attendees: Attendee[];
+  addAttendeeStatus: RequestStatus;
+  addAttendeeError: Error | null;
+  updateAttendeeStatus: RequestStatus;
+  updateAttendeeError: Error | null;
+  getAttendeeByRegIdStatus: RequestStatus;
+  getAttendeeByRegIdError: Error | null;
+  getAttendeesStatus: RequestStatus;
+  getAttendeesError: Error | null;
+};
+
+const initialState: AttendeeState = {
+  attendees: [],
+  addAttendeeStatus: "idle",
+  addAttendeeError: null,
+  updateAttendeeStatus: "idle",
+  updateAttendeeError: null,
+  getAttendeeByRegIdStatus: "idle",
+  getAttendeeByRegIdError: null,
+  getAttendeesStatus: "idle",
+  getAttendeesError: null,
+};
+
+const attendee = createSlice({
+  name: "attendee",
+  initialState,
+  reducers: {},
+  extraReducers: (builder) =>
+    builder
+      .addCase(getAttendees.pending, (state) => {
+        state.getAttendeesStatus = "loading";
+      })
+      .addCase(getAttendees.fulfilled, (state, action) => {
+        state.attendees = action.payload;
+        state.getAttendeesStatus = "succeeded";
+      })
+      .addCase(getAttendees.rejected, (state, action) => {
+        state.getAttendeesStatus = "failed";
+        state.getAttendeesError = action.payload!;
+      })
+      .addCase(addAttendee.pending, (state) => {
+        state.addAttendeeStatus = "loading";
+      })
+      .addCase(addAttendee.fulfilled, (state) => {
+        state.addAttendeeStatus = "succeeded";
+      })
+      .addCase(addAttendee.rejected, (state, action) => {
+        state.addAttendeeStatus = "failed";
+        state.addAttendeeError = action.payload!;
+      })
+      .addCase(updateAttendee.pending, (state) => {
+        state.updateAttendeeStatus = "loading";
+      })
+      .addCase(updateAttendee.fulfilled, (state) => {
+        state.updateAttendeeStatus = "succeeded";
+      })
+      .addCase(updateAttendee.rejected, (state, action) => {
+        state.updateAttendeeStatus = "failed";
+        state.updateAttendeeError = action.payload!;
+      })
+      .addCase(getAttendeeByRegId.pending, (state) => {
+        state.getAttendeeByRegIdStatus = "loading";
+      })
+      .addCase(getAttendeeByRegId.fulfilled, (state) => {
+        state.getAttendeeByRegIdStatus = "succeeded";
+      })
+      .addCase(getAttendeeByRegId.rejected, (state, action) => {
+        state.getAttendeeByRegIdStatus = "failed";
+        state.getAttendeeByRegIdError = action.payload!;
+      }),
+});
+
+export const attendeeReducer = attendee.reducer;
+export const attendeeSelector = (state: RootState) => state.attendee;

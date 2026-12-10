@@ -107,7 +107,22 @@ describe("Attendee", () => {
       expect(store.getState().attendee.addAttendeeStatus).toBe("succeeded");
       expect(store.getState().attendee.addAttendeeError).toBeNull();
     });
-    it("sets the status to failed and the error message when the request fails", async () => {});
+    it("sets the status to failed and the error message when the request fails", async () => {
+      query.insert.mockResolvedValueOnce({
+        error: new AuthApiError("", 401, ""),
+      });
+
+      await store.dispatch(
+        addAttendee({
+          event_id: "event-001",
+          name: "Maya Chen",
+          email: "maya@example.com",
+        }),
+      );
+
+      expect(store.getState().attendee.addAttendeeError).not.toBeNull();
+      expect(store.getState().attendee.addAttendeeStatus).toBe("failed");
+    });
   });
 
   describe("updateAttendee", () => {

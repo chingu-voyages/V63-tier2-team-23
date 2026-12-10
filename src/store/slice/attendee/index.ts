@@ -1,7 +1,12 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { Tables, TablesInsert, TablesUpdate } from "@/types/database.types";
 import type { RootState } from "@/store";
-import { getAttendees, addAttendee, updateAttendee } from "@/store/slice/attendee/actions";
+import {
+  getAttendees,
+  addAttendee,
+  updateAttendee,
+  getAttendeeByRegId,
+} from "@/store/slice/attendee/actions";
 
 export type Attendee = Pick<Tables<"attendees">, "registration_id" | "name" | "email" | "status">;
 
@@ -76,6 +81,12 @@ const attendee = createSlice({
       .addCase(updateAttendee.rejected, (state, action) => {
         state.updateAttendeeStatus = "failed";
         state.updateAttendeeError = action.payload!;
+      })
+      .addCase(getAttendeeByRegId.pending, (state) => {
+        state.getAttendeeByRegIdStatus = "loading";
+      })
+      .addCase(getAttendeeByRegId.fulfilled, (state) => {
+        state.getAttendeeByRegIdStatus = "succeeded";
       }),
 });
 

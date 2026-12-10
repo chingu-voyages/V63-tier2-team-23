@@ -61,3 +61,28 @@ export const updateAttendee = createAsyncThunk<
     }
   },
 );
+
+export const getAttendeeByRegId = createAsyncThunk<
+  Attendee,
+  {
+    registration_id: string;
+    event_id: string;
+  },
+  ThunkExtras
+>(
+  "attendee/getAttendeeByRegId",
+  async ({ registration_id, event_id }, { extra: { supabaseClient } }) => {
+    const response = await supabaseClient
+      .from("attendees")
+      .select()
+      .eq("event_id", event_id)
+      .eq("registration_id", registration_id)
+      .single();
+
+    if (response.status === 200) {
+      return response.data! as Attendee;
+    } else {
+      throw response.error!;
+    }
+  },
+);

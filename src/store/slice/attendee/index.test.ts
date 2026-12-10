@@ -1,4 +1,4 @@
-import { getAttendees } from "@/store/slice/attendee/action";
+import { getAttendees } from "@/store/slice/attendee/actions";
 import { vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/types/database.types";

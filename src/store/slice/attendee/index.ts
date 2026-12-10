@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { Tables } from "@/types/database.types";
 import type { RootState } from "@/store";
-import { nu } from "storybook/dist/chunk-CAhv0_wr";
+import { getAttendees } from "@/store/slice/attendee/actions";
 
 export type Attendee = Omit<Tables<"attendees">, "created_at" | "registration_number" | "id">;
 
@@ -35,6 +35,19 @@ const attendee = createSlice({
   name: "attendee",
   initialState,
   reducers: {},
+  extraReducers: (builder) =>
+    builder
+      .addCase(getAttendees.pending, (state) => {
+        state.getAttendeesStatus = "loading";
+      })
+      .addCase(getAttendees.fulfilled, (state, action) => {
+        state.attendees = action.payload;
+        state.getAttendeesStatus = "succeeded";
+      })
+      .addCase(getAttendees.rejected, (state, action) => {
+        state.getAttendeesStatus = "failed";
+        state.getAttendeesError = action.payload!;
+      }),
 });
 
 export const attendeeReducer = attendee.reducer;

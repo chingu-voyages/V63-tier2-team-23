@@ -21,19 +21,20 @@ export const getAttendees = createAsyncThunk<
   },
 );
 
-export const addAttendee = createAsyncThunk<void, InsertAttendee, ThunkExtras>(
-  "attendee/addAttendee",
-  async ({ event_id, email, name }, { extra: { supabaseClient } }) => {
-    const response = await supabaseClient.from("attendees").insert({
-      event_id,
-      email,
-      name,
-    });
+export const addAttendee = createAsyncThunk<
+  void,
+  InsertAttendee,
+  ThunkExtras & { rejectValue: Error }
+>("attendee/addAttendee", async ({ event_id, email, name }, { extra: { supabaseClient } }) => {
+  const response = await supabaseClient.from("attendees").insert({
+    event_id,
+    email,
+    name,
+  });
 
-    if (response.status === 201) {
-      return;
-    } else {
-      throw response.error!;
-    }
-  },
-);
+  if (response.status === 201) {
+    return;
+  } else {
+    throw response.error!;
+  }
+});

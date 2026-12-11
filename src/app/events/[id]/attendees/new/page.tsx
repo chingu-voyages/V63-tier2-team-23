@@ -6,7 +6,6 @@ import type { AppDispatch } from "@/store";
 import { attendeeSelector } from "@/store/slice/attendee";
 import { addAttendee } from "@/store/slice/attendee/actions";
 import Button from "@/components/Button/Button";
-import Field from "@/components/Field/Field";
 import Feedback from "@/components/Feedback/Feedback";
 import Text from "@/components/Text/Text";
 
@@ -79,15 +78,18 @@ function AddAttendeeContent() {
         className="flex flex-col gap-6 rounded-large border border-outline-variant bg-surface p-6 tablet:p-8"
       >
         <div className="flex flex-col gap-2">
-          <Field
+          <label htmlFor="name" className="text-sm font-medium text-on-surface">
+            Name <span className="text-error">*</span>
+          </label>
+          <input
             id="name"
             name="name"
             type="text"
-            label="Name"
             placeholder="Sam Okafor"
-            className="w-full"
-            error={Boolean(errors.name)}
             required
+            className={`w-full rounded-medium border bg-surface px-3.5 py-2.5 text-on-surface placeholder:text-on-surface-variant focus:outline-2 focus:outline-outline ${
+              errors.name ? "border-error" : "border-outline-variant"
+            }`}
           />
           {errors.name && (
             <Text type="caption" className="text-error">
@@ -97,15 +99,17 @@ function AddAttendeeContent() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <Field
+          <label htmlFor="email" className="text-sm font-medium text-on-surface">
+            Email (optional)
+          </label>
+          <input
             id="email"
             name="email"
             type="email"
-            label="Email (optional)"
             placeholder="sam@example.com"
-            className="w-full"
-            required={false}
-            error={Boolean(errors.email)}
+            className={`w-full rounded-medium border bg-surface px-3.5 py-2.5 text-on-surface placeholder:text-on-surface-variant focus:outline-2 focus:outline-outline ${
+              errors.email ? "border-error" : "border-outline-variant"
+            }`}
           />
           {errors.email && (
             <Text type="caption" className="text-error">

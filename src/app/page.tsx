@@ -78,7 +78,7 @@ export default function HomePage() {
                   className="rounded-small bg-primary p-3 text-label text-on-primary"
                   onClick={() => router.push("/signup")}
                 >
-                  Sign up
+                  Try with anonymous account
                 </button>
                 <button
                   className="rounded-small border border-outline-variant bg-surface p-3 text-label text-primary"

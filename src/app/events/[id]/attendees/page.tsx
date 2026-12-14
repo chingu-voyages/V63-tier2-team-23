@@ -1,0 +1,135 @@
+"use client";
+import { attendeeSelector } from "@/store/slice/attendee";
+import { authSelector } from "@/store/slice/auth";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch } from "@/store";
+import { useEffect } from "react";
+import { getAttendees } from "@/store/slice/attendee/actions";
+import { useParams, useRouter } from "next/navigation";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faBan, faPenToSquare, faRotateRight } from "@fortawesome/free-solid-svg-icons";
+
+export default function AttendeeListPage() {
+  const { attendees, getAttendeesStatus } = useSelector(attendeeSelector);
+  const { initialized, status } = useSelector(authSelector);
+  const dispatch = useDispatch<AppDispatch>();
+  const { id: event_id } = useParams<{
+    id: string;
+  }>();
+  const router = useRouter();
+
+  useEffect(() => {
+    console.log(`Event ID: ${event_id}`);
+    dispatch(
+      getAttendees({
+        event_id,
+      }),
+    );
+  }, [event_id, dispatch]);
+
+  if (!initialized || status === "unauthenticated") {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 tablet:flex-row tablet:items-center tablet:justify-between">
+        <h2 className="text-headline text-on-surface">Attendees · {`${attendees.length}`}</h2>
+        <button
+          className="rounded-small bg-primary p-3 text-label text-on-primary"
+          onClick={() => router.push(`/events/${event_id}/attendees/new`)}
+        >
+          Add attendee
+        </button>
+      </div>
+      {getAttendeesStatus == "failed" && (
+        <>
+          <p className="rounded-small bg-error-container p-4 text-error">
+            I Couldn't load attendees. Please try again.
+          </p>
+          <button className="rounded-small border border-outline-variant bg-surface p-3 text-label text-primary tablet:self-start">
+            Retry
+          </button>
+        </>
+      )}
+      {getAttendeesStatus === "loading" && (
+        <p className="rounded-small bg-surface-variant p-4 text-label text-on-surface-variant">
+          ◷ Loading attendees...
+        </p>
+      )}
+      {getAttendeesStatus === "succeeded" && attendees.length < 1 && (
+        <>
+          <div className="flex flex-col gap-3 rounded-medium border border-outline-variant bg-surface p-6 shadow-card">
+            <p className="text-subheadline text-on-surface">No attendees yet</p>
+            <p className="text-body text-on-surface-variant">
+              Add your first attendee to start your list.
+            </p>
+            <p className="text-caption text-on-surface-variant">
+              Registration IDs are created automatically
+            </p>
+          </div>
+          <button
+            className="rounded-small bg-primary p-3 text-label text-on-primary tablet:self-start"
+            onClick={() => router.push(`/events/${event_id}/attendees/new`)}
+          >
+            Add first attendee
+          </button>
+        </>
+      )}
+      {getAttendeesStatus === "succeeded" && attendees.length > 0 && (
+        <>
+          <div className="flex flex-col gap-2">
+            <p className="text-label text-on-surface">Search attendees</p>
+            <input
+              type="text"
+              placeholder="Name or registration ID"
+              className="rounded-small border border-outline bg-surface p-3 text-body text-on-surface placeholder:text-body placeholder:text-on-surface-variant focus-within:outline-2 focus-within:outline-primary"
+            />
+          </div>
+          {attendees.map((attendee) => (
+            <div
+              key={attendee.registration_id}
+              className="flex flex-col gap-3 rounded-medium bg-surface p-6"
+            >
+              <div className="flex flex-col gap-3">
+                <p className="text-subheadline text-on-surface">{attendee.name}</p>
+                <p className="text-body text-on-surface-variant">{attendee.email}</p>
+                <p className="text-caption text-on-surface-variant">
+                  REG-{attendee.registration_id}
+                </p>
+                {attendee.status === "registered" ? (
+                  <span className="self-start rounded-small bg-secondary p-2 text-caption text-on-secondary">
+                    ○ Registered
+                  </span>
+                ) : (
+                  <span className="self-start rounded-small bg-surface-variant p-2 text-caption text-on-surface-variant">
+                    × Cancelled
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-col gap-3">
+                <button
+                  className="flex items-center justify-center gap-2 rounded-small bg-primary p-3 text-label text-on-primary tablet:min-w-50 tablet:self-start"
+                  onClick={() => router.push(`attendees/${attendee.registration_id}/edit`)}
+                >
+                  <FontAwesomeIcon icon={faPenToSquare} />
+                  <span>Edit</span>
+                </button>
+                <button
+                  className={`flex items-center justify-center gap-2 rounded-small p-3 text-label tablet:min-w-50 tablet:self-start ${attendee.status === "registered" ? "bg-error text-on-error" : "border border-outline-variant bg-surface text-primary"}`}
+                >
+                  <FontAwesomeIcon
+                    icon={attendee.status === "registered" ? faBan : faRotateRight}
+                  />
+                  <span>
+                    {attendee.status === "registered" ? "Cancel registration" : "Reinstate"}
+                  </span>
+                </button>
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}

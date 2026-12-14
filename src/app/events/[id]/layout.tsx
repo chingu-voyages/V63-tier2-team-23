@@ -140,19 +140,19 @@ function EventDetailLayoutContent({ children }: { children: React.ReactNode }) {
 
               <nav
                 aria-label="Event sections"
-                className="flex flex-wrap items-center gap-2 rounded-large border border-outline-variant bg-surface p-2"
+                className="flex h-14 scrollbar-none items-center gap-2 overflow-x-scroll rounded-large bg-surface"
               >
                 {tabs.map((tab) => (
                   <Link
                     key={tab.href}
                     href={tab.href}
-                    className={`rounded-medium px-4 py-2 transition-colors ${
+                    className={`flex items-center self-stretch rounded-medium px-4 py-2 text-label text-nowrap transition-colors ${
                       tab.isActive
                         ? "bg-primary/15 text-primary"
                         : "text-on-surface-variant hover:bg-primary/10 hover:text-primary"
                     }`}
                   >
-                    <Text type="label">{tab.isActive ? `✓ ${tab.label}` : tab.label}</Text>
+                    {tab.isActive ? `✓ ${tab.label}` : tab.label}
                   </Link>
                 ))}
               </nav>

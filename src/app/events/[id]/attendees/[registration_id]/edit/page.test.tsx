@@ -71,10 +71,20 @@ function setup() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+
+  if (!document.getElementById("dialog")) {
+    const dialogRoot = document.createElement("div");
+    dialogRoot.id = "dialog";
+    document.body.appendChild(dialogRoot);
+  }
+});
+
+afterEach(() => {
+  document.getElementById("dialog")?.remove();
 });
 
 describe("EditAttendeePage", () => {
-  it("loads attendee details and displays the registration ID as read-only", async () => {
+  it("loads attendee details and displays the registration ID as text", async () => {
     const { store, from } = setup();
 
     render(<EditAttendeePage />, { store });
@@ -82,10 +92,8 @@ describe("EditAttendeePage", () => {
     expect(await screen.findByDisplayValue("Alex Morgan")).toBeInTheDocument();
     expect(screen.getByDisplayValue("alex@example.com")).toBeInTheDocument();
 
-    const registrationId = screen.getByLabelText("Registration ID");
-
-    expect(registrationId).toHaveValue("001");
-    expect(registrationId).toHaveAttribute("readonly");
+    expect(screen.getByText("Registration ID: 001")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Registration ID")).not.toBeInTheDocument();
 
     expect(from).toHaveBeenCalledWith("attendees");
   });
@@ -119,5 +127,65 @@ describe("EditAttendeePage", () => {
 
       expect(push).toHaveBeenCalledWith("/events/event-123/attendees");
     });
+  });
+
+  it("shows a confirmation dialog when cancelling with unsaved changes", async () => {
+    const user = userEvent.setup();
+    const { store } = setup();
+
+    render(<EditAttendeePage />, { store });
+
+    const nameInput = await screen.findByDisplayValue("Alex Morgan");
+
+    await user.clear(nameInput);
+    await user.type(nameInput, "Changed Name");
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(await screen.findByText("Discard unsaved changes?")).toBeInTheDocument();
+
+    expect(screen.getByRole("button", { name: "Keep editing" })).toBeInTheDocument();
+
+    expect(screen.getByRole("button", { name: "Discard changes" })).toBeInTheDocument();
+
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("closes the confirmation dialog when choosing to keep editing", async () => {
+    const user = userEvent.setup();
+    const { store } = setup();
+
+    render(<EditAttendeePage />, { store });
+
+    const nameInput = await screen.findByDisplayValue("Alex Morgan");
+
+    await user.clear(nameInput);
+    await user.type(nameInput, "Changed Name");
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    await user.click(await screen.findByRole("button", { name: "Keep editing" }));
+
+    expect(screen.queryByText("Discard unsaved changes?")).not.toBeInTheDocument();
+
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("discards changes and returns to the attendees list when confirmed", async () => {
+    const user = userEvent.setup();
+    const { store } = setup();
+
+    render(<EditAttendeePage />, { store });
+
+    const nameInput = await screen.findByDisplayValue("Alex Morgan");
+
+    await user.clear(nameInput);
+    await user.type(nameInput, "Changed Name");
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    await user.click(await screen.findByRole("button", { name: "Discard changes" }));
+
+    expect(push).toHaveBeenCalledWith("/events/event-123/attendees");
   });
 });

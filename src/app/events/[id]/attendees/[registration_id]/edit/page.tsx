@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { useParams, useRouter } from "next/navigation";
 import { useDispatch } from "react-redux";
 
@@ -9,6 +10,7 @@ import { getAttendeeByRegId, updateAttendee } from "@/store/slice/attendee/actio
 import type { Attendee } from "@/store/slice/attendee";
 
 import Button from "@/components/Button/Button";
+import ConfirmationDialog from "@/components/ConfirmationDialog/ConfirmationDialog";
 import Feedback from "@/components/Feedback/Feedback";
 import Field from "@/components/Field/Field";
 import Text from "@/components/Text/Text";
@@ -32,6 +34,7 @@ export default function EditAttendeePage() {
   const [saveError, setSaveError] = useState("");
   const [nameError, setNameError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
+  const [showDialog, setShowDialog] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,6 +68,32 @@ export default function EditAttendeePage() {
       cancelled = true;
     };
   }, [dispatch, id, registration_id, retryCount]);
+
+  useEffect(() => {
+    if (!showDialog) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [showDialog]);
+
+  function handleCancel() {
+    if (!attendee) {
+      router.push(`/events/${id}/attendees`);
+      return;
+    }
+
+    const hasChanges = name !== attendee.name || email !== (attendee.email ?? "");
+
+    if (hasChanges) {
+      setShowDialog(true);
+    } else {
+      router.push(`/events/${id}/attendees`);
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -122,104 +151,88 @@ export default function EditAttendeePage() {
             Try again
           </Button>
         </div>
-
-        <div>
-          <Button
-            variant="text"
-            type="button"
-            onClick={() => router.push(`/events/${id}/attendees`)}
-          >
-            Back to attendees
-          </Button>
-        </div>
       </section>
     );
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <Button
-          variant="text"
-          type="button"
-          className="w-fit p-0!"
-          onClick={() => router.push(`/events/${id}/attendees`)}
-        >
-          Back to attendees
-        </Button>
-
-        <Text type="headline">Edit attendee</Text>
-
-        <Text type="body" className="text-on-surface-variant">
-          Update the attendee&apos;s details below.
-        </Text>
-      </div>
-
-      {saveError && <Feedback type="error" message={saveError} role="alert" />}
-
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="registration_id">
-            <Text type="label" className="text-on-surface">
-              Registration ID
-            </Text>
-          </label>
-
-          <input
-            id="registration_id"
-            name="registration_id"
-            type="text"
-            value={attendee.registration_id ?? registration_id}
-            readOnly
-            aria-readonly="true"
-            className="w-full rounded-small border border-outline bg-surface-variant p-3 text-body text-on-surface-variant"
-          />
-        </div>
-
-        <Field
-          id="attendee-name"
-          label="Name"
-          name="name"
-          value={name}
-          onChange={(event) => {
-            setName(event.target.value);
-            setNameError("");
-          }}
-          error={Boolean(nameError)}
-          required
-        />
-
-        {nameError && (
-          <Text type="caption" className="text-error">
-            {nameError}
-          </Text>
+    <>
+      {showDialog &&
+        createPortal(
+          <div className="fixed inset-0 flex items-center justify-center bg-scrim">
+            <ConfirmationDialog
+              title="Discard unsaved changes?"
+              message="Your changes have not been saved. Discard them and return to the attendees list?"
+              confirmLabel="Discard changes"
+              cancelLabel="Keep editing"
+              kind="edit"
+              onConfirmAction={() => {
+                router.push(`/events/${id}/attendees`);
+              }}
+              onCancelAction={() => {
+                setShowDialog(false);
+              }}
+            />
+          </div>,
+          document.querySelector("#dialog")!,
         )}
 
-        <Field
-          id="attendee-email"
-          label="Email"
-          name="email"
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required={false}
-        />
+      <section className="flex w-full max-w-2xl flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <Text type="headline">Edit attendee</Text>
 
-        <div className="flex flex-wrap gap-3">
-          <Button variant="primary" type="submit" disabled={saving}>
-            {saving ? "Saving..." : "Save changes"}
-          </Button>
-
-          <Button
-            variant="secondary"
-            type="button"
-            disabled={saving}
-            onClick={() => router.push(`/events/${id}/attendees`)}
-          >
-            Cancel
-          </Button>
+          <Text type="body" className="text-on-surface-variant">
+            Update the attendee&apos;s details below.
+          </Text>
         </div>
-      </form>
-    </section>
+
+        {saveError && <Feedback type="error" message={saveError} role="alert" />}
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <Field
+            id="attendee-name"
+            label="Name"
+            name="name"
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+              setNameError("");
+            }}
+            error={Boolean(nameError)}
+            required
+          />
+
+          {nameError && (
+            <Text type="caption" className="text-error">
+              {nameError}
+            </Text>
+          )}
+
+          <Field
+            id="attendee-email"
+            label="Email"
+            name="email"
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required={false}
+          />
+
+          <Text type="caption" className="text-on-surface-variant">
+            Registration ID: {attendee.registration_id ?? registration_id}
+          </Text>
+
+          <div className="flex flex-wrap gap-3">
+            <Button variant="primary" type="submit" disabled={saving}>
+              {saving ? "Saving..." : "Save changes"}
+            </Button>
+
+            <Button variant="secondary" type="button" disabled={saving} onClick={handleCancel}>
+              Cancel
+            </Button>
+          </div>
+        </form>
+      </section>
+    </>
   );
 }

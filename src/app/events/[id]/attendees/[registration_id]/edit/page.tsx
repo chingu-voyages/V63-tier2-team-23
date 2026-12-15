@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
@@ -155,6 +155,12 @@ export default function EditAttendeePage() {
     );
   }
 
+  const rawRegistrationId = attendee.registration_id ?? registration_id;
+
+  const formattedRegistrationId = rawRegistrationId.startsWith("REG-")
+    ? rawRegistrationId
+    : `REG-${rawRegistrationId}`;
+
   return (
     <>
       {showDialog &&
@@ -177,18 +183,15 @@ export default function EditAttendeePage() {
           document.querySelector("#dialog")!,
         )}
 
-      <section className="flex w-full max-w-2xl flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <Text type="headline">Edit attendee</Text>
-
-          <Text type="body" className="text-on-surface-variant">
-            Update the attendee&apos;s details below.
-          </Text>
-        </div>
+      <section className="flex w-full flex-col gap-6 desktop:max-w-[748px]">
+        <Text type="headline">Edit attendee</Text>
 
         {saveError && <Feedback type="error" message={saveError} role="alert" />}
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-5 tablet:rounded-large tablet:border tablet:border-outline-variant tablet:bg-surface tablet:p-8"
+        >
           <Field
             id="attendee-name"
             label="Name"
@@ -219,10 +222,10 @@ export default function EditAttendeePage() {
           />
 
           <Text type="caption" className="text-on-surface-variant">
-            Registration ID: {attendee.registration_id ?? registration_id}
+            Registration ID: {formattedRegistrationId}
           </Text>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-col gap-3 tablet:flex-row">
             <Button variant="primary" type="submit" disabled={saving}>
               {saving ? "Saving..." : "Save changes"}
             </Button>

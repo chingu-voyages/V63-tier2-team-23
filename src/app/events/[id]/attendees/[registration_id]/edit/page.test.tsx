@@ -60,9 +60,9 @@ function setup() {
     update,
   });
 
-  const supabaseClient = Object.assign(createMockSupabaseClient(), { from }) as ReturnType<
-    typeof createMockSupabaseClient
-  >;
+  const supabaseClient = Object.assign(createMockSupabaseClient(), {
+    from,
+  }) as ReturnType<typeof createMockSupabaseClient>;
 
   const store = makeStore(supabaseClient);
 
@@ -84,7 +84,7 @@ afterEach(() => {
 });
 
 describe("EditAttendeePage", () => {
-  it("loads attendee details and displays the registration ID as text", async () => {
+  it("loads attendee details and displays the formatted registration ID", async () => {
     const { store, from } = setup();
 
     render(<EditAttendeePage />, { store });
@@ -92,8 +92,10 @@ describe("EditAttendeePage", () => {
     expect(await screen.findByDisplayValue("Alex Morgan")).toBeInTheDocument();
     expect(screen.getByDisplayValue("alex@example.com")).toBeInTheDocument();
 
-    expect(screen.getByText("Registration ID: 001")).toBeInTheDocument();
+    expect(screen.getByText("Registration ID: REG-001")).toBeInTheDocument();
     expect(screen.queryByLabelText("Registration ID")).not.toBeInTheDocument();
+
+    expect(screen.queryByText("Update the attendee's details below.")).not.toBeInTheDocument();
 
     expect(from).toHaveBeenCalledWith("attendees");
   });
@@ -122,7 +124,6 @@ describe("EditAttendeePage", () => {
       });
 
       expect(updateQuery.eq).toHaveBeenNthCalledWith(1, "event_id", "event-123");
-
       expect(updateQuery.eq).toHaveBeenNthCalledWith(2, "registration_id", "001");
 
       expect(push).toHaveBeenCalledWith("/events/event-123/attendees");

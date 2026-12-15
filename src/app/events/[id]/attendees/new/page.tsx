@@ -1,12 +1,11 @@
 "use client";
-import { type FormEvent, Suspense, useState } from "react";
+import { type SubmitEvent, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch } from "@/store";
 import { attendeeSelector } from "@/store/slice/attendee";
 import { addAttendee } from "@/store/slice/attendee/actions";
 import Button from "@/components/Button/Button";
-import Feedback from "@/components/Feedback/Feedback";
 import Text from "@/components/Text/Text";
 
 type FieldErrors = {
@@ -19,13 +18,14 @@ function AddAttendeeContent() {
   const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
   const { addAttendeeStatus } = useSelector(attendeeSelector);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const [errors, setErrors] = useState<FieldErrors>({
     name: null,
     email: null,
   });
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
 
     const formData = new FormData(e.currentTarget);
@@ -60,6 +60,8 @@ function AddAttendeeContent() {
         }),
       ).unwrap();
 
+      formRef.current?.reset();
+
       router.push(`/events/${id}/attendees`);
     } catch (error) {
       console.error("Failed to add attendee:", error);
@@ -75,6 +77,7 @@ function AddAttendeeContent() {
       <form
         noValidate
         onSubmit={handleSubmit}
+        ref={formRef}
         className="flex flex-col gap-6 rounded-large border border-outline-variant bg-surface p-6 tablet:p-8"
       >
         <div className="flex flex-col gap-2">
@@ -140,15 +143,5 @@ function AddAttendeeContent() {
 }
 
 export default function AddAttendeePage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="p-6">
-          <Feedback type="loading" message="Loading form..." />
-        </div>
-      }
-    >
-      <AddAttendeeContent />
-    </Suspense>
-  );
+  return <AddAttendeeContent />;
 }

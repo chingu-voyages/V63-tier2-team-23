@@ -78,8 +78,16 @@ const attendee = createSlice({
       .addCase(updateAttendee.pending, (state) => {
         state.updateAttendeeStatus = "loading";
       })
-      .addCase(updateAttendee.fulfilled, (state) => {
+      .addCase(updateAttendee.fulfilled, (state, action) => {
         state.updateAttendeeStatus = "succeeded";
+        const { registration_id, event_id, ...updates } = action.meta.arg;
+        const attendee = state.attendees.find(
+          (item) => item.registration_id === registration_id && item.event_id === event_id,
+        );
+
+        if (attendee) {
+          Object.assign(attendee, updates);
+        }
       })
       .addCase(updateAttendee.rejected, (state, action) => {
         state.updateAttendeeStatus = "failed";

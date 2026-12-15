@@ -131,6 +131,41 @@ describe("Attendee", () => {
   });
 
   describe("updateAttendee", () => {
+    it("updates the attendee in the list when the request succeeds", async () => {
+      const attendee: Attendee = {
+        email: "maya@example.com",
+        event_id: "event-001",
+        name: "Maya Chen",
+        registration_id: "reg-001",
+        status: "registered",
+      };
+
+      query.select.mockReturnValueOnce(query);
+      query.eq.mockResolvedValueOnce({
+        data: [attendee],
+        status: 200,
+        statusText: "OK",
+        error: null,
+      });
+      await store.dispatch(getAttendees({ event_id: "event-001" }));
+
+      query.update.mockReturnValueOnce(query);
+      query.eq.mockReturnValueOnce(query).mockResolvedValueOnce({
+        status: 204,
+        statusText: "",
+      });
+
+      await store.dispatch(
+        updateAttendee({
+          registration_id: "reg-001",
+          event_id: "event-001",
+          status: "cancelled",
+        }),
+      );
+
+      expect(store.getState().attendee.attendees[0].status).toBe("cancelled");
+    });
+
     it("sets the status to succeeded when the attendee has been updated", async () => {
       query.update.mockReturnValueOnce(query);
       query.eq.mockReturnValueOnce(query).mockResolvedValueOnce({

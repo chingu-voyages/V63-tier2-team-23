@@ -1,6 +1,5 @@
 "use client";
 import { Attendee, attendeeSelector } from "@/store/slice/attendee";
-import { authSelector } from "@/store/slice/auth";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch } from "@/store";
 import { useEffect, useState } from "react";
@@ -13,7 +12,6 @@ import { createPortal } from "react-dom";
 
 export default function AttendeeListPage() {
   const { attendees, getAttendeesStatus } = useSelector(attendeeSelector);
-  const { initialized, status } = useSelector(authSelector);
   const dispatch = useDispatch<AppDispatch>();
   const { id: event_id } = useParams<{
     id: string;
@@ -41,10 +39,6 @@ export default function AttendeeListPage() {
       document.body.style.overflow = prevOverflow;
     };
   }, [showDialog]);
-
-  if (!initialized || status === "unauthenticated") {
-    return null;
-  }
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredAttendees =

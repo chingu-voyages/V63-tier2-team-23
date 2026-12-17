@@ -1,6 +1,5 @@
 "use client";
 import { AppDispatch } from "@/store";
-import { authSelector } from "@/store/slice/auth";
 import { eventsSelector, UpdateEvent } from "@/store/slice/event";
 import { getEventById, updateEvent } from "@/store/slice/event/action";
 import { type FormEvent, Suspense, useRef, useEffect, useState } from "react";
@@ -38,7 +37,6 @@ function EditEventContent() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const appDispatch = useDispatch<AppDispatch>();
-  const { initialized, status } = useSelector(authSelector);
   const { currentEvent, fetchCurrentEventStatus, updateEventStatus } = useSelector(eventsSelector);
 
   const [selectedEventType, setSelectedEventType] = useState<string | null>(null);
@@ -57,16 +55,10 @@ function EditEventContent() {
   const [showDialog, setShowDialog] = useState(false);
 
   useEffect(() => {
-    if (initialized && status === "unauthenticated") {
-      router.replace("/login");
-    }
-  }, [initialized, status, router]);
-
-  useEffect(() => {
-    if (initialized && status === "authenticated" && id) {
+    if (id) {
       appDispatch(getEventById({ id }));
     }
-  }, [initialized, status, id, appDispatch]);
+  }, [id, appDispatch]);
 
   useEffect(() => {
     if (currentEvent && currentEvent.id === id) {
@@ -97,10 +89,6 @@ function EditEventContent() {
       document.body.style.overflow = prevOverflow;
     };
   }, [showDialog]);
-
-  if (!initialized || status === "unauthenticated") {
-    return null;
-  }
 
   const isEventLoaded = currentEvent !== null && currentEvent.id === id;
   const eventType =

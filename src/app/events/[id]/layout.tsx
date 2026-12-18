@@ -4,8 +4,7 @@ import Link from "next/link";
 import { notFound, useParams, usePathname, useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch } from "@/store";
-import { authSelector } from "@/store/slice/auth";
-import { logOut } from "@/store/slice/auth/actions";
+import { logoutAction } from "@/app/actions/auth";
 import { clearCurrentEvent, eventsSelector } from "@/store/slice/event";
 import { getEventById } from "@/store/slice/event/action";
 import { formatDate, formatTime } from "@/utils/datetime";
@@ -18,28 +17,17 @@ function EventDetailLayoutContent({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { id } = useParams<{ id: string }>();
-  const { initialized, status } = useSelector(authSelector);
   const events = useSelector(eventsSelector);
 
   useEffect(() => {
-    if (initialized && status === "unauthenticated") {
-      router.replace("/login");
-    }
-  }, [initialized, status, router]);
-
-  useEffect(() => {
-    if (initialized && status === "authenticated" && id) {
+    if (id) {
       dispatch(getEventById({ id }));
     }
 
     return () => {
       dispatch(clearCurrentEvent());
     };
-  }, [id, initialized, status, dispatch]);
-
-  if (!initialized || status === "unauthenticated") {
-    return null;
-  }
+  }, [id, dispatch]);
 
   if (events.fetchCurrentEventStatus === "failed") {
     notFound();
@@ -92,7 +80,7 @@ function EventDetailLayoutContent({ children }: { children: React.ReactNode }) {
             variant="text"
             type="button"
             className="text-on-surface-variant"
-            onClick={() => dispatch(logOut())}
+            onClick={() => void logoutAction()}
           >
             Log out
           </Button>

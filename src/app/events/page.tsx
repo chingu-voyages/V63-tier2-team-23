@@ -8,43 +8,26 @@ import Button from "@/components/Button/Button";
 import Text from "@/components/Text/Text";
 import EventCard from "@/components/EventCard/EventCard";
 import type { AppDispatch } from "@/store";
-import { authSelector } from "@/store/slice/auth";
-import { logOut } from "@/store/slice/auth/actions";
+import { logoutAction } from "@/app/actions/auth";
 import { eventsSelector } from "@/store/slice/event";
 import { getEvents } from "@/store/slice/event/action";
 import { formatDate, formatTime } from "@/utils/datetime";
 
 export default function EventListPage() {
   const router = useRouter();
-  const { status, initialized, user } = useSelector(authSelector);
   const { list, fetchEventsStatus } = useSelector(eventsSelector);
   const appDispatch = useDispatch<AppDispatch>();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  const isAuthenticated = status === "authenticated" || (status === "loading" && user !== null);
-
   useEffect(() => {
-    if (initialized && status === "unauthenticated" && !isLoggingOut) {
-      router.replace("/login");
-    }
-  }, [initialized, isLoggingOut, router, status]);
-
-  useEffect(() => {
-    if (initialized && status === "authenticated") {
-      void appDispatch(getEvents());
-    }
-  }, [appDispatch, initialized, status]);
-
-  if (!initialized || !isAuthenticated) {
-    return null;
-  }
+    void appDispatch(getEvents());
+  }, [appDispatch]);
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
 
     try {
-      await appDispatch(logOut()).unwrap();
-      router.replace("/");
+      await logoutAction();
     } catch {
       setIsLoggingOut(false);
     }
@@ -67,7 +50,7 @@ export default function EventListPage() {
               variant="text"
               type="button"
               onClick={handleLogout}
-              disabled={status === "loading" || isLoggingOut}
+              disabled={isLoggingOut}
               className="bg-transparent p-0! text-on-surface-variant disabled:opacity-60"
             >
               {isLoggingOut ? "Logging out..." : "Log out"}

@@ -6,6 +6,7 @@ import {
   addAttendee,
   updateAttendee,
   getAttendeeByRegId,
+  type AttendeeAsyncError,
 } from "@/store/slice/attendee/actions";
 
 export type Attendee = Pick<
@@ -27,13 +28,13 @@ type RequestStatus = "idle" | "loading" | "succeeded" | "failed";
 type AttendeeState = {
   attendees: Attendee[];
   addAttendeeStatus: RequestStatus;
-  addAttendeeError: Error | null;
+  addAttendeeError: AttendeeAsyncError | null;
   updateAttendeeStatus: RequestStatus;
-  updateAttendeeError: Error | null;
+  updateAttendeeError: AttendeeAsyncError | null;
   getAttendeeByRegIdStatus: RequestStatus;
-  getAttendeeByRegIdError: Error | null;
+  getAttendeeByRegIdError: AttendeeAsyncError | null;
   getAttendeesStatus: RequestStatus;
-  getAttendeesError: Error | null;
+  getAttendeesError: AttendeeAsyncError | null;
 };
 
 const initialState: AttendeeState = {
@@ -56,10 +57,12 @@ const attendee = createSlice({
     builder
       .addCase(getAttendees.pending, (state) => {
         state.getAttendeesStatus = "loading";
+        state.getAttendeesError = null;
       })
       .addCase(getAttendees.fulfilled, (state, action) => {
         state.attendees = action.payload;
         state.getAttendeesStatus = "succeeded";
+        state.getAttendeesError = null;
       })
       .addCase(getAttendees.rejected, (state, action) => {
         state.getAttendeesStatus = "failed";
@@ -67,9 +70,11 @@ const attendee = createSlice({
       })
       .addCase(addAttendee.pending, (state) => {
         state.addAttendeeStatus = "loading";
+        state.addAttendeeError = null;
       })
       .addCase(addAttendee.fulfilled, (state) => {
         state.addAttendeeStatus = "succeeded";
+        state.addAttendeeError = null;
       })
       .addCase(addAttendee.rejected, (state, action) => {
         state.addAttendeeStatus = "failed";
@@ -77,9 +82,11 @@ const attendee = createSlice({
       })
       .addCase(updateAttendee.pending, (state) => {
         state.updateAttendeeStatus = "loading";
+        state.updateAttendeeError = null;
       })
       .addCase(updateAttendee.fulfilled, (state, action) => {
         state.updateAttendeeStatus = "succeeded";
+        state.updateAttendeeError = null;
         const { registration_id, event_id, ...updates } = action.meta.arg;
         const attendee = state.attendees.find(
           (item) => item.registration_id === registration_id && item.event_id === event_id,
@@ -95,9 +102,11 @@ const attendee = createSlice({
       })
       .addCase(getAttendeeByRegId.pending, (state) => {
         state.getAttendeeByRegIdStatus = "loading";
+        state.getAttendeeByRegIdError = null;
       })
       .addCase(getAttendeeByRegId.fulfilled, (state) => {
         state.getAttendeeByRegIdStatus = "succeeded";
+        state.getAttendeeByRegIdError = null;
       })
       .addCase(getAttendeeByRegId.rejected, (state, action) => {
         state.getAttendeeByRegIdStatus = "failed";

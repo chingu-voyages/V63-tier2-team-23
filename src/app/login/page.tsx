@@ -1,39 +1,22 @@
 "use client";
-import { useEffect, useState, type SubmitEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import Text from "@/components/Text/Text";
 import Field from "@/components/Field/Field";
 import Feedback from "@/components/Feedback/Feedback";
 import Button from "@/components/Button/Button";
-import { useDispatch, useSelector } from "react-redux";
-import type { AppDispatch } from "@/store";
-import { authSelector } from "@/store/slice/auth";
-import { logIn } from "@/store/slice/auth/actions";
+import { loginAction, type AuthActionState } from "@/app/actions/auth";
+
+const initialState: AuthActionState = { error: null, message: null };
 
 export default function LoginPage() {
-  const { status, error, initialized } = useSelector(authSelector);
-  const appDispatch = useDispatch<AppDispatch>();
-  const router = useRouter();
   const [errorField, setErrorField] = useState<string[]>([]);
+  const [state, formAction, pending] = useActionState(loginAction, initialState);
 
-  useEffect(() => {
-    if (status === "authenticated") {
-      router.replace("/events");
-    }
-  }, [router, status]);
-
-  if (!initialized || status === "authenticated") {
-    return null;
-  }
-
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const form = new FormData(event.currentTarget);
+  function handleSubmit(form: FormData) {
     const required: string[] = [];
     for (const [key, value] of form.entries()) {
-      if ((value as string).length == 0) {
+      if (String(value).length === 0) {
         required.push(key);
       }
     }
@@ -41,12 +24,7 @@ export default function LoginPage() {
     setErrorField(required);
     if (required.length > 0) return;
 
-    appDispatch(
-      logIn({
-        email: form.get("email")! as string,
-        password: form.get("password")! as string,
-      }),
-    );
+    formAction(form);
   }
 
   return (
@@ -82,9 +60,9 @@ export default function LoginPage() {
             </Text>
           </div>
 
-          {error && <Feedback type="error" message={"Invalid email or password."} />}
+          {state.error && <Feedback type="error" message={state.message ?? "Unable to log in."} />}
 
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+          <form action={handleSubmit} noValidate className="flex flex-col gap-5">
             <div className="flex flex-col gap-1">
               <Field
                 id="email"
@@ -119,8 +97,8 @@ export default function LoginPage() {
                 </Text>
               )}
             </div>
-            <Button variant="primary" type="submit" disabled={status === "loading"}>
-              {status === "loading" ? "Logging in ..." : "Log in"}
+            <Button variant="primary" type="submit" disabled={pending}>
+              {pending ? "Logging in ..." : "Log in"}
             </Button>
           </form>
           <div className="mt-6 flex flex-col gap-1">

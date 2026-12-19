@@ -39,6 +39,11 @@ describe("Attendee", () => {
           name: "Maya Chen",
           registration_id: "reg-001",
           status: "registered",
+          age_range: null,
+          checked_in_at: null,
+          industry: null,
+          location: null,
+          referral_source: null,
         },
         {
           email: "noah.patel@example.com",
@@ -46,6 +51,11 @@ describe("Attendee", () => {
           name: "Noah Patel",
           registration_id: "reg-002",
           status: "cancelled",
+          age_range: null,
+          checked_in_at: null,
+          industry: null,
+          location: null,
+          referral_source: null,
         },
         {
           email: null,
@@ -53,6 +63,11 @@ describe("Attendee", () => {
           name: "Ava Rodriguez",
           registration_id: null,
           status: "registered",
+          age_range: null,
+          checked_in_at: null,
+          industry: null,
+          location: null,
+          referral_source: null,
         },
       ];
 
@@ -138,6 +153,11 @@ describe("Attendee", () => {
         name: "Maya Chen",
         registration_id: "reg-001",
         status: "registered",
+        age_range: null,
+        checked_in_at: null,
+        industry: null,
+        location: null,
+        referral_source: null,
       };
 
       query.select.mockReturnValueOnce(query);
@@ -213,6 +233,11 @@ describe("Attendee", () => {
         email: "maya@example.com",
         status: "registered",
         event_id: "event-001",
+        age_range: null,
+        checked_in_at: null,
+        industry: null,
+        location: null,
+        referral_source: null,
       };
       query.select.mockReturnValue(query);
       query.eq.mockReturnValueOnce(query).mockReturnValueOnce(query);

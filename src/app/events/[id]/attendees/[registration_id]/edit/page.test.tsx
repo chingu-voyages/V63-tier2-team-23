@@ -98,11 +98,9 @@ describe("EditAttendeePage", () => {
     expect(await screen.findByDisplayValue("Alex Morgan")).toBeInTheDocument();
     expect(screen.getByDisplayValue("alex@example.com")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Lagos, Nigeria")).toBeInTheDocument();
-    expect(screen.getByLabelText("Age range (optional)")).toHaveValue("25_34");
-    expect(screen.getByLabelText("Industry (optional)")).toHaveValue("technology");
-    expect(screen.getByLabelText("How did you hear about us? (optional)")).toHaveValue(
-      "social_media",
-    );
+    expect(screen.getByLabelText(/Age range/)).toHaveValue("25_34");
+    expect(screen.getByLabelText(/Industry/)).toHaveValue("technology");
+    expect(screen.getByLabelText(/How did you hear about us\?/)).toHaveValue("social_media");
     expect(screen.getByLabelText("First-time attendee")).not.toBeChecked();
 
     expect(screen.getByText("Registration ID: REG-001")).toBeInTheDocument();
@@ -130,12 +128,9 @@ describe("EditAttendeePage", () => {
     await user.clear(locationInput);
     await user.type(locationInput, "Abuja, Nigeria");
 
-    await user.selectOptions(screen.getByLabelText("Age range (optional)"), "35_44");
-    await user.selectOptions(screen.getByLabelText("Industry (optional)"), "finance");
-    await user.selectOptions(
-      screen.getByLabelText("How did you hear about us? (optional)"),
-      "referral",
-    );
+    await user.selectOptions(screen.getByLabelText(/Age range/), "35_44");
+    await user.selectOptions(screen.getByLabelText(/Industry/), "finance");
+    await user.selectOptions(screen.getByLabelText(/How did you hear about us\?/), "referral");
     await user.click(screen.getByLabelText("First-time attendee"));
 
     await user.click(screen.getByRole("button", { name: "Save changes" }));

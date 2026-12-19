@@ -8,13 +8,22 @@ import { useDispatch } from "react-redux";
 import type { AppDispatch } from "@/store";
 import type { Enums } from "@/types/database.types";
 import { getAttendeeByRegId, updateAttendee } from "@/store/slice/attendee/actions";
-import type { Attendee, UpdateAttendee } from "@/store/slice/attendee";
+import type { Attendee } from "@/store/slice/attendee";
 
 import Button from "@/components/Button/Button";
 import ConfirmationDialog from "@/components/ConfirmationDialog/ConfirmationDialog";
 import Feedback from "@/components/Feedback/Feedback";
 import Field from "@/components/Field/Field";
 import Text from "@/components/Text/Text";
+
+type EditFieldErrors = {
+  name: string;
+  email: string;
+  referral_source: string;
+  age_range: string;
+  industry: string;
+  location: string;
+};
 
 const AGE_RANGE_OPTIONS: { value: Enums<"attendee_age_range">; label: string }[] = [
   { value: "18_24", label: "18–24" },
@@ -65,7 +74,14 @@ export default function EditAttendeePage() {
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [saveError, setSaveError] = useState("");
-  const [nameError, setNameError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<EditFieldErrors>({
+    name: "",
+    email: "",
+    referral_source: "",
+    age_range: "",
+    industry: "",
+    location: "",
+  });
   const [retryCount, setRetryCount] = useState(0);
   const [showDialog, setShowDialog] = useState(false);
 
@@ -144,33 +160,47 @@ export default function EditAttendeePage() {
     event.preventDefault();
 
     setSaveError("");
-    setNameError("");
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     const trimmedLocation = location.trim();
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
-    if (!trimmedName) {
-      setNameError("Name is required.");
+    const nextErrors: EditFieldErrors = {
+      name: !trimmedName ? "Name is required." : "",
+      email: !trimmedEmail
+        ? "Email is required."
+        : !emailRegex.test(trimmedEmail)
+          ? "Enter a valid email address."
+          : "",
+      referral_source: !referralSource ? "Referral source is required." : "",
+      age_range: !ageRange ? "Age range is required." : "",
+      industry: !industry ? "Industry is required." : "",
+      location: !trimmedLocation ? "Location is required." : "",
+    };
+
+    setFieldErrors(nextErrors);
+    if (Object.values(nextErrors).some(Boolean)) {
       return;
     }
 
     setSaving(true);
 
-    const payload: UpdateAttendee = {
-      event_id: id,
-      registration_id,
-      name: trimmedName,
-      email: trimmedEmail || null,
-      location: trimmedLocation || null,
-      age_range: ageRange || null,
-      industry: industry || null,
-      referral_source: referralSource || null,
-      first_time_attendee: firstTimeAttendee,
-    };
-
     try {
-      await dispatch(updateAttendee(payload)).unwrap();
+      await dispatch(
+        updateAttendee({
+          event_id: id,
+          registration_id,
+          name: trimmedName,
+          email: trimmedEmail,
+          location: trimmedLocation,
+          age_range: ageRange as Enums<"attendee_age_range">,
+          industry: industry as Enums<"attendee_industry">,
+          referral_source: referralSource as Enums<"attendee_referral_source">,
+          first_time_attendee: firstTimeAttendee,
+        }),
+      ).unwrap();
+
       router.push(`/events/${id}/attendees`);
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : "Unable to save attendee changes.");
@@ -239,6 +269,7 @@ export default function EditAttendeePage() {
         {saveError && <Feedback type="error" message={saveError} role="alert" />}
 
         <form
+          noValidate
           onSubmit={handleSubmit}
           className="flex flex-col gap-5 tablet:rounded-large tablet:border tablet:border-outline-variant tablet:bg-surface tablet:p-8"
         >
@@ -249,15 +280,15 @@ export default function EditAttendeePage() {
             value={name}
             onChange={(event) => {
               setName(event.target.value);
-              setNameError("");
+              setFieldErrors((prev) => ({ ...prev, name: "" }));
             }}
-            error={Boolean(nameError)}
+            error={Boolean(fieldErrors.name)}
             required
           />
 
-          {nameError && (
+          {fieldErrors.name && (
             <Text type="caption" className="text-error">
-              {nameError}
+              {fieldErrors.name}
             </Text>
           )}
 
@@ -267,9 +298,19 @@ export default function EditAttendeePage() {
             name="email"
             type="email"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required={false}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setFieldErrors((prev) => ({ ...prev, email: "" }));
+            }}
+            error={Boolean(fieldErrors.email)}
+            required
           />
+
+          {fieldErrors.email && (
+            <Text type="caption" className="text-error">
+              {fieldErrors.email}
+            </Text>
+          )}
 
           <div className="grid grid-cols-1 gap-5 tablet:grid-cols-2">
             <div className="flex flex-col gap-2">
@@ -277,16 +318,20 @@ export default function EditAttendeePage() {
                 htmlFor="attendee-referral-source"
                 className="text-sm font-medium text-on-surface"
               >
-                How did you hear about us? (optional)
+                How did you hear about us? <span className="text-error">*</span>
               </label>
               <select
                 id="attendee-referral-source"
                 name="referral_source"
                 value={referralSource}
-                onChange={(event) =>
-                  setReferralSource(event.target.value as Enums<"attendee_referral_source"> | "")
-                }
-                className="w-full rounded-medium border border-outline-variant bg-surface px-3.5 py-2.5 text-on-surface focus:outline-2 focus:outline-outline"
+                onChange={(event) => {
+                  setReferralSource(event.target.value as Enums<"attendee_referral_source"> | "");
+                  setFieldErrors((prev) => ({ ...prev, referral_source: "" }));
+                }}
+                required
+                className={`w-full rounded-medium border bg-surface px-3.5 py-2.5 text-on-surface focus:outline-2 focus:outline-outline ${
+                  fieldErrors.referral_source ? "border-error" : "border-outline-variant"
+                }`}
               >
                 <option value="">Select a source</option>
                 {REFERRAL_SOURCE_OPTIONS.map((option) => (
@@ -295,19 +340,29 @@ export default function EditAttendeePage() {
                   </option>
                 ))}
               </select>
+              {fieldErrors.referral_source && (
+                <Text type="caption" className="text-error">
+                  {fieldErrors.referral_source}
+                </Text>
+              )}
             </div>
+
             <div className="flex flex-col gap-2">
               <label htmlFor="attendee-age-range" className="text-sm font-medium text-on-surface">
-                Age range (optional)
+                Age range <span className="text-error">*</span>
               </label>
               <select
                 id="attendee-age-range"
                 name="age_range"
                 value={ageRange}
-                onChange={(event) =>
-                  setAgeRange(event.target.value as Enums<"attendee_age_range"> | "")
-                }
-                className="w-full rounded-medium border border-outline-variant bg-surface px-3.5 py-2.5 text-on-surface focus:outline-2 focus:outline-outline"
+                onChange={(event) => {
+                  setAgeRange(event.target.value as Enums<"attendee_age_range"> | "");
+                  setFieldErrors((prev) => ({ ...prev, age_range: "" }));
+                }}
+                required
+                className={`w-full rounded-medium border bg-surface px-3.5 py-2.5 text-on-surface focus:outline-2 focus:outline-outline ${
+                  fieldErrors.age_range ? "border-error" : "border-outline-variant"
+                }`}
               >
                 <option value="">Select age range</option>
                 {AGE_RANGE_OPTIONS.map((option) => (
@@ -316,20 +371,29 @@ export default function EditAttendeePage() {
                   </option>
                 ))}
               </select>
+              {fieldErrors.age_range && (
+                <Text type="caption" className="text-error">
+                  {fieldErrors.age_range}
+                </Text>
+              )}
             </div>
 
             <div className="flex flex-col gap-2">
               <label htmlFor="attendee-industry" className="text-sm font-medium text-on-surface">
-                Industry (optional)
+                Industry <span className="text-error">*</span>
               </label>
               <select
                 id="attendee-industry"
                 name="industry"
                 value={industry}
-                onChange={(event) =>
-                  setIndustry(event.target.value as Enums<"attendee_industry"> | "")
-                }
-                className="w-full rounded-medium border border-outline-variant bg-surface px-3.5 py-2.5 text-on-surface focus:outline-2 focus:outline-outline"
+                onChange={(event) => {
+                  setIndustry(event.target.value as Enums<"attendee_industry"> | "");
+                  setFieldErrors((prev) => ({ ...prev, industry: "" }));
+                }}
+                required
+                className={`w-full rounded-medium border bg-surface px-3.5 py-2.5 text-on-surface focus:outline-2 focus:outline-outline ${
+                  fieldErrors.industry ? "border-error" : "border-outline-variant"
+                }`}
               >
                 <option value="">Select industry</option>
                 {INDUSTRY_OPTIONS.map((option) => (
@@ -338,11 +402,16 @@ export default function EditAttendeePage() {
                   </option>
                 ))}
               </select>
+              {fieldErrors.industry && (
+                <Text type="caption" className="text-error">
+                  {fieldErrors.industry}
+                </Text>
+              )}
             </div>
 
             <div className="flex flex-col gap-2">
               <label htmlFor="attendee-location" className="text-sm font-medium text-on-surface">
-                Location (optional)
+                Location <span className="text-error">*</span>
               </label>
               <input
                 id="attendee-location"
@@ -350,9 +419,20 @@ export default function EditAttendeePage() {
                 type="text"
                 placeholder="e.g. Lagos, Nigeria"
                 value={location}
-                onChange={(event) => setLocation(event.target.value)}
-                className="w-full rounded-medium border border-outline-variant bg-surface px-3.5 py-2.5 text-on-surface placeholder:text-on-surface-variant focus:outline-2 focus:outline-outline"
+                onChange={(event) => {
+                  setLocation(event.target.value);
+                  setFieldErrors((prev) => ({ ...prev, location: "" }));
+                }}
+                required
+                className={`w-full rounded-medium border bg-surface px-3.5 py-2.5 text-on-surface placeholder:text-on-surface-variant focus:outline-2 focus:outline-outline ${
+                  fieldErrors.location ? "border-error" : "border-outline-variant"
+                }`}
               />
+              {fieldErrors.location && (
+                <Text type="caption" className="text-error">
+                  {fieldErrors.location}
+                </Text>
+              )}
             </div>
           </div>
 

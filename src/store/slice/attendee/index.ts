@@ -21,8 +21,9 @@ export type Attendee = Pick<
   | "industry"
   | "location"
   | "referral_source"
-  | "first_time_attendee"
->;
+> & {
+  first_time_attendee?: boolean | null;
+};
 
 export type InsertAttendee = Pick<
   TablesInsert<"attendees">,
@@ -35,8 +36,9 @@ export type InsertAttendee = Pick<
   | "location"
   | "referral_source"
   | "status"
-  | "first_time_attendee"
->;
+> & {
+  first_time_attendee?: boolean | null;
+};
 
 export type UpdateAttendee = Pick<
   TablesUpdate<"attendees">,
@@ -49,9 +51,9 @@ export type UpdateAttendee = Pick<
   | "checked_in_at"
   | "industry"
   | "referral_source"
-  | "first_time_attendee"
 > & {
   registration_id: string;
+  first_time_attendee?: boolean | null;
 };
 
 type RequestStatus = "idle" | "loading" | "succeeded" | "failed";

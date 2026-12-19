@@ -7,11 +7,16 @@ import type { Enums } from "@/types/database.types";
 import { attendeeSelector } from "@/store/slice/attendee";
 import { addAttendee } from "@/store/slice/attendee/actions";
 import Button from "@/components/Button/Button";
+import Feedback from "@/components/Feedback/Feedback";
 import Text from "@/components/Text/Text";
 
 type FieldErrors = {
   name: string | null;
   email: string | null;
+  referral_source: string | null;
+  age_range: string | null;
+  industry: string | null;
+  location: string | null;
 };
 
 const AGE_RANGE_OPTIONS: { value: Enums<"attendee_age_range">; label: string }[] = [
@@ -48,13 +53,19 @@ export default function AddAttendeePage() {
   const { addAttendeeStatus } = useSelector(attendeeSelector);
   const formRef = useRef<HTMLFormElement>(null);
 
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({
     name: null,
     email: null,
+    referral_source: null,
+    age_range: null,
+    industry: null,
+    location: null,
   });
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setSubmitError(null);
 
     const formData = new FormData(e.currentTarget);
     const name = (formData.get("name") as string)?.trim() ?? "";
@@ -68,6 +79,10 @@ export default function AddAttendeePage() {
     const nextErrors: FieldErrors = {
       name: null,
       email: null,
+      referral_source: null,
+      age_range: null,
+      industry: null,
+      location: null,
     };
 
     if (name.length === 0) {
@@ -75,12 +90,37 @@ export default function AddAttendeePage() {
     }
 
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (email.length > 0 && !emailRegex.test(email)) {
+    if (email.length === 0) {
+      nextErrors.email = "Enter an email address.";
+    } else if (!emailRegex.test(email)) {
       nextErrors.email = "Enter a valid email address.";
     }
 
+    if (!referralSource) {
+      nextErrors.referral_source = "Select a referral source.";
+    }
+
+    if (!ageRange) {
+      nextErrors.age_range = "Select an age range.";
+    }
+
+    if (!industry) {
+      nextErrors.industry = "Select an industry.";
+    }
+
+    if (location.length === 0) {
+      nextErrors.location = "Enter a location.";
+    }
+
     setErrors(nextErrors);
-    if (nextErrors.name || nextErrors.email) {
+    if (
+      nextErrors.name ||
+      nextErrors.email ||
+      nextErrors.referral_source ||
+      nextErrors.age_range ||
+      nextErrors.industry ||
+      nextErrors.location
+    ) {
       return;
     }
 
@@ -89,13 +129,11 @@ export default function AddAttendeePage() {
         addAttendee({
           event_id: id,
           name,
-          email: email.length > 0 ? email : null,
-          location: location.length > 0 ? location : null,
-          age_range: ageRange ? (ageRange as Enums<"attendee_age_range">) : null,
-          industry: industry ? (industry as Enums<"attendee_industry">) : null,
-          referral_source: referralSource
-            ? (referralSource as Enums<"attendee_referral_source">)
-            : null,
+          email,
+          location,
+          age_range: ageRange as Enums<"attendee_age_range">,
+          industry: industry as Enums<"attendee_industry">,
+          referral_source: referralSource as Enums<"attendee_referral_source">,
           first_time_attendee: firstTimeAttendee,
         }),
       ).unwrap();
@@ -103,7 +141,14 @@ export default function AddAttendeePage() {
       formRef.current?.reset();
       router.push(`/events/${id}/attendees`);
     } catch (error) {
-      console.error("Failed to add attendee:", error);
+      const message =
+        typeof error === "object" &&
+        error !== null &&
+        "message" in error &&
+        typeof (error as { message: unknown }).message === "string"
+          ? (error as { message: string }).message
+          : "Failed to save attendee.";
+      setSubmitError(message);
     }
   }
 
@@ -112,6 +157,8 @@ export default function AddAttendeePage() {
       <Text type="title" className="text-on-surface">
         Add attendee
       </Text>
+
+      {submitError && <Feedback type="error" message={submitError} />}
 
       <form
         noValidate
@@ -142,13 +189,14 @@ export default function AddAttendeePage() {
 
         <div className="flex flex-col gap-2">
           <label htmlFor="email" className="text-sm font-medium text-on-surface">
-            Email (optional)
+            Email <span className="text-error">*</span>
           </label>
           <input
             id="email"
             name="email"
             type="email"
             placeholder="sam@example.com"
+            required
             className={`w-full rounded-medium border bg-surface px-3.5 py-2.5 text-on-surface placeholder:text-on-surface-variant focus:outline-2 focus:outline-outline ${
               errors.email ? "border-error" : "border-outline-variant"
             }`}
@@ -166,13 +214,16 @@ export default function AddAttendeePage() {
         <div className="grid grid-cols-1 gap-6 tablet:grid-cols-2">
           <div className="flex flex-col gap-2">
             <label htmlFor="referral_source" className="text-sm font-medium text-on-surface">
-              How did you hear about us? (optional)
+              How did you hear about us? <span className="text-error">*</span>
             </label>
             <select
               id="referral_source"
               name="referral_source"
               defaultValue=""
-              className="w-full rounded-medium border border-outline-variant bg-surface px-3.5 py-2.5 text-on-surface focus:outline-2 focus:outline-outline"
+              required
+              className={`w-full rounded-medium border bg-surface px-3.5 py-2.5 text-on-surface focus:outline-2 focus:outline-outline ${
+                errors.referral_source ? "border-error" : "border-outline-variant"
+              }`}
             >
               <option value="">Select a source</option>
               {REFERRAL_SOURCE_OPTIONS.map((option) => (
@@ -181,17 +232,25 @@ export default function AddAttendeePage() {
                 </option>
               ))}
             </select>
+            {errors.referral_source && (
+              <Text type="caption" className="text-error">
+                {errors.referral_source}
+              </Text>
+            )}
           </div>
 
           <div className="flex flex-col gap-2">
             <label htmlFor="age_range" className="text-sm font-medium text-on-surface">
-              Age range (optional)
+              Age range <span className="text-error">*</span>
             </label>
             <select
               id="age_range"
               name="age_range"
               defaultValue=""
-              className="w-full rounded-medium border border-outline-variant bg-surface px-3.5 py-2.5 text-on-surface focus:outline-2 focus:outline-outline"
+              required
+              className={`w-full rounded-medium border bg-surface px-3.5 py-2.5 text-on-surface focus:outline-2 focus:outline-outline ${
+                errors.age_range ? "border-error" : "border-outline-variant"
+              }`}
             >
               <option value="">Select age range</option>
               {AGE_RANGE_OPTIONS.map((option) => (
@@ -200,17 +259,25 @@ export default function AddAttendeePage() {
                 </option>
               ))}
             </select>
+            {errors.age_range && (
+              <Text type="caption" className="text-error">
+                {errors.age_range}
+              </Text>
+            )}
           </div>
 
           <div className="flex flex-col gap-2">
             <label htmlFor="industry" className="text-sm font-medium text-on-surface">
-              Industry (optional)
+              Industry <span className="text-error">*</span>
             </label>
             <select
               id="industry"
               name="industry"
               defaultValue=""
-              className="w-full rounded-medium border border-outline-variant bg-surface px-3.5 py-2.5 text-on-surface focus:outline-2 focus:outline-outline"
+              required
+              className={`w-full rounded-medium border bg-surface px-3.5 py-2.5 text-on-surface focus:outline-2 focus:outline-outline ${
+                errors.industry ? "border-error" : "border-outline-variant"
+              }`}
             >
               <option value="">Select industry</option>
               {INDUSTRY_OPTIONS.map((option) => (
@@ -219,25 +286,38 @@ export default function AddAttendeePage() {
                 </option>
               ))}
             </select>
+            {errors.industry && (
+              <Text type="caption" className="text-error">
+                {errors.industry}
+              </Text>
+            )}
           </div>
 
           <div className="flex flex-col gap-2">
             <label htmlFor="location" className="text-sm font-medium text-on-surface">
-              Location (optional)
+              Location <span className="text-error">*</span>
             </label>
             <input
               id="location"
               name="location"
               type="text"
               placeholder="e.g. Lagos, Nigeria"
-              className="w-full rounded-medium border border-outline-variant bg-surface px-3.5 py-2.5 text-on-surface placeholder:text-on-surface-variant focus:outline-2 focus:outline-outline"
+              required
+              className={`w-full rounded-medium border bg-surface px-3.5 py-2.5 text-on-surface placeholder:text-on-surface-variant focus:outline-2 focus:outline-outline ${
+                errors.location ? "border-error" : "border-outline-variant"
+              }`}
             />
+            {errors.location && (
+              <Text type="caption" className="text-error">
+                {errors.location}
+              </Text>
+            )}
           </div>
         </div>
 
         <label
           htmlFor="first_time_attendee"
-          className="text-sm flex cursor-pointer items-center gap-2.5 font-medium text-on-surface"
+          className="text-sm flex items-center gap-2.5 font-medium text-on-surface"
         >
           <input
             id="first_time_attendee"

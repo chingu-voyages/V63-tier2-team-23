@@ -21,6 +21,7 @@ export type Attendee = Pick<
   | "industry"
   | "location"
   | "referral_source"
+  | "first_time_attendee"
 >;
 
 export type InsertAttendee = Pick<
@@ -34,6 +35,7 @@ export type InsertAttendee = Pick<
   | "location"
   | "referral_source"
   | "status"
+  | "first_time_attendee"
 >;
 
 export type UpdateAttendee = Pick<
@@ -47,6 +49,7 @@ export type UpdateAttendee = Pick<
   | "checked_in_at"
   | "industry"
   | "referral_source"
+  | "first_time_attendee"
 > & {
   registration_id: string;
 };

@@ -44,6 +44,7 @@ describe("Attendee", () => {
           industry: null,
           location: null,
           referral_source: null,
+          first_time_attendee: false,
         },
         {
           email: "noah.patel@example.com",
@@ -56,6 +57,7 @@ describe("Attendee", () => {
           industry: null,
           location: null,
           referral_source: null,
+          first_time_attendee: false,
         },
         {
           email: null,
@@ -68,6 +70,7 @@ describe("Attendee", () => {
           industry: null,
           location: null,
           referral_source: null,
+          first_time_attendee: false,
         },
       ];
 
@@ -158,6 +161,7 @@ describe("Attendee", () => {
         industry: null,
         location: null,
         referral_source: null,
+        first_time_attendee: false,
       };
 
       query.select.mockReturnValueOnce(query);
@@ -238,6 +242,7 @@ describe("Attendee", () => {
         industry: null,
         location: null,
         referral_source: null,
+        first_time_attendee: false,
       };
       query.select.mockReturnValue(query);
       query.eq.mockReturnValueOnce(query).mockReturnValueOnce(query);

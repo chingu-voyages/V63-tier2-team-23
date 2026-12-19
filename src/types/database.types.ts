@@ -30,6 +30,7 @@ export type Database = {
           created_at: string;
           email: string | null;
           event_id: string;
+          first_time_attendee: boolean | null;
           id: number;
           industry: Database["public"]["Enums"]["attendee_industry"] | null;
           location: string | null;
@@ -46,6 +47,7 @@ export type Database = {
           created_at?: string;
           email?: string | null;
           event_id: string;
+          first_time_attendee?: boolean | null;
           id?: never;
           industry?: Database["public"]["Enums"]["attendee_industry"] | null;
           location?: string | null;
@@ -61,6 +63,7 @@ export type Database = {
           created_at?: string;
           email?: string | null;
           event_id?: string;
+          first_time_attendee?: boolean | null;
           id?: never;
           industry?: Database["public"]["Enums"]["attendee_industry"] | null;
           location?: string | null;

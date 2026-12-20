@@ -31,12 +31,8 @@ export const addAttendee = createAsyncThunk<
   ThunkExtras & { rejectValue: AttendeeAsyncError }
 >(
   "attendee/addAttendee",
-  async ({ event_id, email, name }, { extra: { supabaseClient }, rejectWithValue }) => {
-    const response = await supabaseClient.from("attendees").insert({
-      event_id,
-      email,
-      name,
-    });
+  async (attendeePayload, { extra: { supabaseClient }, rejectWithValue }) => {
+    const response = await supabaseClient.from("attendees").insert(attendeePayload);
 
     if (response.status === 201) {
       return;

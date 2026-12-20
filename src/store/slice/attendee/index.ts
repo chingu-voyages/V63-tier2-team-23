@@ -11,16 +11,49 @@ import {
 
 export type Attendee = Pick<
   Tables<"attendees">,
-  "registration_id" | "name" | "email" | "status" | "event_id"
->;
+  | "registration_id"
+  | "name"
+  | "email"
+  | "status"
+  | "event_id"
+  | "age_range"
+  | "checked_in_at"
+  | "industry"
+  | "location"
+  | "referral_source"
+> & {
+  first_time_attendee?: boolean | null;
+};
 
-export type InsertAttendee = Pick<TablesInsert<"attendees">, "event_id" | "email" | "name">;
+export type InsertAttendee = Pick<
+  TablesInsert<"attendees">,
+  | "event_id"
+  | "email"
+  | "name"
+  | "age_range"
+  | "checked_in_at"
+  | "industry"
+  | "location"
+  | "referral_source"
+  | "status"
+> & {
+  first_time_attendee?: boolean | null;
+};
 
 export type UpdateAttendee = Pick<
   TablesUpdate<"attendees">,
-  "name" | "email" | "event_id" | "status"
+  | "name"
+  | "email"
+  | "event_id"
+  | "status"
+  | "location"
+  | "age_range"
+  | "checked_in_at"
+  | "industry"
+  | "referral_source"
 > & {
   registration_id: string;
+  first_time_attendee?: boolean | null;
 };
 
 type RequestStatus = "idle" | "loading" | "succeeded" | "failed";

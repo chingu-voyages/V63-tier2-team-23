@@ -3,9 +3,11 @@ import Button from "@/components/Button/Button";
 import Field from "@/components/Field/Field";
 import Text from "@/components/Text/Text";
 import Link from "next/link";
-import { useActionState, useReducer } from "react";
+import { useActionState, useReducer, useState } from "react";
 import { signupAction, type AuthActionState } from "@/app/actions/auth";
 import Feedback from "@/components/Feedback/Feedback";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 
 type FieldErrorState = {
   email: string | null;
@@ -45,7 +47,8 @@ export default function SignupPage() {
   });
 
   const [state, formAction, pending] = useActionState(signupAction, initialState);
-
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   function handleSubmit(formData: FormData) {
     const form = {
       email: String(formData.get("email") ?? "").trim(),
@@ -139,13 +142,23 @@ export default function SignupPage() {
             </div>
             <div className="flex flex-col gap-2">
               <Field
-                type="password"
+                type={showPassword ? "text" : "password"}
                 label="Password"
                 placeholder="Enter password"
                 className="w-full"
                 id="password"
                 name="password"
                 error={errorState.password ? true : false}
+                endAdornment={
+                  <button
+                    type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="flex items-center text-on-surface-variant hover:text-on-surface"
+                  >
+                    <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} />
+                  </button>
+                }
               />
               {errorState.password && (
                 <Text type="caption" className="text-error">
@@ -155,13 +168,23 @@ export default function SignupPage() {
             </div>
             <div className="flex flex-col gap-2">
               <Field
-                type="password"
+                type={showConfirmPassword ? "text" : "password"}
                 label="Confirm Password"
                 placeholder="Re-enter password"
                 className="w-full"
                 name="confirmPassword"
                 id="confirmPassword"
                 error={errorState.confirmPassword ? true : false}
+                endAdornment={
+                  <button
+                    type="button"
+                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    className="flex items-center text-on-surface-variant hover:text-on-surface"
+                  >
+                    <FontAwesomeIcon icon={showConfirmPassword ? faEyeSlash : faEye} />
+                  </button>
+                }
               />
               {errorState.confirmPassword && (
                 <Text type="caption" className="text-error">

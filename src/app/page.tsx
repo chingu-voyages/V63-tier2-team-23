@@ -76,7 +76,7 @@ export default function HomePage() {
               <div className="flex flex-col gap-3 tablet:flex-row">
                 <div className="flex flex-col gap-3 tablet:flex-row">
                   <button
-                    className="rounded-small bg-primary p-3 text-label text-on-primary transition-colors duration-200 hover:bg-primary/90 active:bg-primary/80"
+                    className="cursor-pointer rounded-small bg-primary p-3 text-label text-on-primary transition-colors duration-200 hover:bg-primary/90 active:bg-primary/80"
                     onClick={() => router.push("/signup")}
                   >
                     Sign in with demo account

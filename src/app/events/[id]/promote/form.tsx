@@ -10,7 +10,7 @@ const initialPromoState: PromoActionState = {
 
 export default function PromoForm() {
   const { id: event_id } = useParams();
-  const [state, formAction, pending] = useActionState(createPromoAction, initialPromoState);
+  const [state, formAction] = useActionState(createPromoAction, initialPromoState);
   const [requestMessage, setRequestMessage] = useState<string>(state?.data?.request_message || "");
 
   console.log(state);

@@ -1,6 +1,5 @@
 "use server";
 import { createClient } from "@/utils/supabase/server";
-import { error } from "console";
 import OpenAI from "openai";
 
 export type PromoActionState = {

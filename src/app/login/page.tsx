@@ -6,12 +6,15 @@ import Field from "@/components/Field/Field";
 import Feedback from "@/components/Feedback/Feedback";
 import Button from "@/components/Button/Button";
 import { loginAction, type AuthActionState } from "@/app/actions/auth";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 
 const initialState: AuthActionState = { error: null, message: null };
 
 export default function LoginPage() {
   const [errorField, setErrorField] = useState<string[]>([]);
   const [state, formAction, pending] = useActionState(loginAction, initialState);
+  const [showPassword, setShowPassword] = useState(false);
 
   function handleSubmit(form: FormData) {
     const required: string[] = [];
@@ -84,12 +87,22 @@ export default function LoginPage() {
               <Field
                 id="password"
                 name="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 label="Password"
                 placeholder="Enter password"
                 className="w-full"
                 error={errorField.includes("password")}
                 required
+                endAdornment={
+                  <button
+                    type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="flex items-center text-on-surface-variant hover:text-on-surface"
+                  >
+                    <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} />
+                  </button>
+                }
               />
               {errorField.includes("password") && (
                 <Text type="caption" className="text-error">

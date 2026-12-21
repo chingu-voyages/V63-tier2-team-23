@@ -1,16 +1,21 @@
 "use client";
 import { useActionState, useState } from "react";
 import { createPromoAction, type PromoActionState } from "@/app/actions/promo";
-import { useParams } from "next/navigation";
 
 const initialPromoState: PromoActionState = {
   error: null,
   data: null,
 };
 
-export default function PromoForm({ event_id }: { event_id: string }) {
+export default function PromoForm({
+  event_id,
+  initialRequestMessage,
+}: {
+  event_id: string;
+  initialRequestMessage: string;
+}) {
   const [state, formAction, isPending] = useActionState(createPromoAction, initialPromoState);
-  const [requestMessage, setRequestMessage] = useState<string>(state?.data?.request_message || "");
+  const [requestMessage, setRequestMessage] = useState(initialRequestMessage);
 
   const hasResult = Boolean(state?.data);
   const isEmpty = requestMessage.trim().length === 0;

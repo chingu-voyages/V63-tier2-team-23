@@ -14,7 +14,7 @@ export default async function PromotePage({ params }: { params: Promise<{ id: st
     <main className="flex flex-col gap-4">
       <h2 className="text-headline text-on-surface">Promote your event</h2>
       <div className="grid gap-6 desktop:grid-cols-3">
-        <PromoForm />
+        <PromoForm event_id={event_id} />
         <div className="flex flex-col gap-3 rounded-medium border border-outline-variant bg-surface p-6 shadow-card desktop:col-start-3 desktop:row-start-1">
           <p className="text-headline text-on-surface">Event details used</p>
           <p className="text-body text-on-surface-variant">

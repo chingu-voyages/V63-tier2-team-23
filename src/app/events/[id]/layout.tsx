@@ -77,7 +77,10 @@ export default function EventDetailLayout({ children }: { children: React.ReactN
           <Feedback type="loading" message="Loading event..." />
         ) : event ? (
           <>
-            <Link href="/events">
+            <Link
+              href="/events"
+              className="inline-flex w-fit items-center gap-1 self-start rounded-small px-2 py-1 transition-colors duration-200 hover:bg-primary/10 active:bg-primary/15"
+            >
               <Text type="label" className="text-primary">
                 ← My events
               </Text>

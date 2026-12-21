@@ -43,7 +43,11 @@ export default function EventListPage() {
           </Text>
 
           <nav aria-label="Main navigation" className="flex items-center gap-8">
-            <Link href="/events" aria-current="page" className="text-label text-on-surface-variant">
+            <Link
+              href="/events"
+              aria-current="page"
+              className="inline-flex w-fit items-center rounded-small px-2 py-1 text-label text-on-surface-variant transition-colors duration-200 hover:bg-surface-variant hover:text-on-surface active:bg-surface-variant/80"
+            >
               My events
             </Link>
 

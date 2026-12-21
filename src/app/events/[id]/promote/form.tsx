@@ -11,18 +11,14 @@ const initialPromoState: PromoActionState = {
 export default function PromoForm() {
   const { id: event_id } = useParams();
   const [state, formAction, isPending] = useActionState(createPromoAction, initialPromoState);
-
   const [requestMessage, setRequestMessage] = useState<string>(state?.data?.request_message || "");
 
-  const lastResultMessage = state?.data?.request_message ?? "";
   const hasResult = Boolean(state?.data);
   const isEmpty = requestMessage.trim().length === 0;
-  const hasEdited = requestMessage !== lastResultMessage;
 
-  const isDisabled = isEmpty || isPending || (hasResult && !hasEdited);
+  const isDisabled = isEmpty || isPending;
 
   const buttonLabel = isPending ? "Generating..." : hasResult ? "Generate again" : "Generate";
-
   return (
     <>
       <form className="flex flex-col gap-6 rounded-medium border border-outline-variant bg-surface p-6 desktop:col-span-2">

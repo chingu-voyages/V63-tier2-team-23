@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useDispatch, useSelector } from "react-redux";
@@ -18,6 +18,7 @@ export default function EventListPage() {
   const { list, fetchEventsStatus } = useSelector(eventsSelector);
   const appDispatch = useDispatch<AppDispatch>();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isNavigatingToNew, startNavigation] = useTransition();
 
   useEffect(() => {
     void appDispatch(getEvents());
@@ -42,7 +43,11 @@ export default function EventListPage() {
           </Text>
 
           <nav aria-label="Main navigation" className="flex items-center gap-8">
-            <Link href="/events" aria-current="page" className="text-label text-on-surface-variant">
+            <Link
+              href="/events"
+              aria-current="page"
+              className="inline-flex w-fit items-center rounded-small px-2 py-1 text-label text-on-surface-variant transition-colors duration-200 hover:bg-surface-variant hover:text-on-surface active:bg-surface-variant/80"
+            >
               My events
             </Link>
 
@@ -84,10 +89,15 @@ export default function EventListPage() {
                 <Button
                   variant="primary"
                   type="button"
+                  disabled={isNavigatingToNew}
                   className="h-13 w-full px-6 tablet:w-[198px]"
-                  onClick={() => router.push("/events/new")}
+                  onClick={() => {
+                    startNavigation(() => {
+                      router.push("/events/new");
+                    });
+                  }}
                 >
-                  Create event
+                  {isNavigatingToNew ? "Creating..." : "Create event"}
                 </Button>
               )}
           </div>

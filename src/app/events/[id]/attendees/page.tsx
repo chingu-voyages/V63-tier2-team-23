@@ -2,7 +2,7 @@
 import { Attendee, attendeeSelector } from "@/store/slice/attendee";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch } from "@/store";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { getAttendees, updateAttendee } from "@/store/slice/attendee/actions";
 import { useParams, useRouter } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -20,6 +20,7 @@ export default function AttendeeListPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showDialog, setShowDialog] = useState(false);
   const [selectedAttendee, setSelectedAttendee] = useState<Attendee | null>(null);
+  const [isAddingAttendee, startAddingAttendee] = useTransition();
 
   useEffect(() => {
     dispatch(
@@ -86,10 +87,15 @@ export default function AttendeeListPage() {
         <div className="flex flex-col gap-4 tablet:flex-row tablet:items-center tablet:justify-between">
           <h2 className="text-headline text-on-surface">Attendees · {`${attendees.length}`}</h2>
           <button
-            className="rounded-small bg-primary p-3 text-label text-on-primary"
-            onClick={() => router.push(`/events/${event_id}/attendees/new`)}
+            disabled={isAddingAttendee}
+            className="rounded-small bg-primary p-3 text-label text-on-primary transition-colors duration-200 hover:bg-primary/90 active:bg-primary/80 disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={() => {
+              startAddingAttendee(() => {
+                router.push(`/events/${event_id}/attendees/new`);
+              });
+            }}
           >
-            Add attendee
+            {isAddingAttendee ? "Adding..." : "Add attendee"}
           </button>
         </div>
         {getAttendeesStatus == "failed" && (
@@ -119,10 +125,15 @@ export default function AttendeeListPage() {
               </p>
             </div>
             <button
-              className="rounded-small bg-primary p-3 text-label text-on-primary tablet:self-start"
-              onClick={() => router.push(`/events/${event_id}/attendees/new`)}
+              disabled={isAddingAttendee}
+              className="rounded-small bg-primary p-3 text-label text-on-primary transition-colors duration-200 hover:bg-primary/90 active:bg-primary/80 disabled:cursor-not-allowed disabled:opacity-50 tablet:self-start"
+              onClick={() => {
+                startAddingAttendee(() => {
+                  router.push(`/events/${event_id}/attendees/new`);
+                });
+              }}
             >
-              Add first attendee
+              {isAddingAttendee ? "Adding..." : "Add first attendee"}
             </button>
           </>
         )}

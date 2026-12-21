@@ -10,11 +10,15 @@ const initialPromoState: PromoActionState = {
 
 export default function PromoForm() {
   const { id: event_id } = useParams();
-  const [state, formAction] = useActionState(createPromoAction, initialPromoState);
+  const [state, formAction, isPending] = useActionState(createPromoAction, initialPromoState);
   const [requestMessage, setRequestMessage] = useState<string>(state?.data?.request_message || "");
 
-  console.log(state);
+  const hasResult = Boolean(state?.data);
+  const isEmpty = requestMessage.trim().length === 0;
 
+  const isDisabled = isEmpty || isPending;
+
+  const buttonLabel = isPending ? "Generating..." : hasResult ? "Generate again" : "Generate";
   return (
     <>
       <form className="flex flex-col gap-6 rounded-medium border border-outline-variant bg-surface p-6 desktop:col-span-2">
@@ -35,12 +39,13 @@ export default function PromoForm() {
         <button
           formAction={formAction}
           type="submit"
-          className="self-start rounded-small bg-primary p-3 text-label text-on-primary disabled:border disabled:border-outline-variant disabled:bg-surface-variant disabled:text-on-surface-variant"
-          disabled={requestMessage.length === 0}
+          disabled={isDisabled}
+          className="self-start rounded-small bg-primary p-3 text-label text-on-primary transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:border disabled:border-outline-variant disabled:bg-surface-variant disabled:text-on-surface-variant"
         >
-          Generate{state && " again"}
+          {buttonLabel}
         </button>
       </form>
+
       {state.data && (
         <>
           <div className="flex flex-col gap-3 rounded-medium border border-outline-variant bg-surface p-6 shadow-card desktop:col-span-2 desktop:col-start-1">
@@ -48,7 +53,8 @@ export default function PromoForm() {
             <p className="text-body text-on-surface-variant">{state.data.subject}</p>
             <p className="text-caption text-on-surface-variant">AI generated · Read-only</p>
             <button
-              className="self-start rounded-small border border-outline-variant bg-surface p-3 text-label text-primary"
+              type="button"
+              className="self-start rounded-small border border-outline-variant bg-surface p-3 text-label text-primary transition-colors hover:bg-surface-variant"
               onClick={() => navigator.clipboard.writeText(state.data!.subject)}
             >
               Copy
@@ -60,7 +66,8 @@ export default function PromoForm() {
             <p className="text-body text-on-surface-variant">{state.data.body}</p>
             <p className="text-caption text-on-surface-variant">AI generated · Read-only</p>
             <button
-              className="self-start rounded-small border border-outline-variant bg-surface p-3 text-label text-primary"
+              type="button"
+              className="self-start rounded-small border border-outline-variant bg-surface p-3 text-label text-primary transition-colors hover:bg-surface-variant"
               onClick={() => navigator.clipboard.writeText(state.data!.body)}
             >
               Copy
@@ -72,7 +79,8 @@ export default function PromoForm() {
             <p className="text-body text-on-surface-variant">{state.data.caption}</p>
             <p className="text-caption text-on-surface-variant">AI generated · Read-only</p>
             <button
-              className="self-start rounded-small border border-outline-variant bg-surface p-3 text-label text-primary"
+              type="button"
+              className="self-start rounded-small border border-outline-variant bg-surface p-3 text-label text-primary transition-colors hover:bg-surface-variant"
               onClick={() => navigator.clipboard.writeText(state.data!.caption)}
             >
               Copy

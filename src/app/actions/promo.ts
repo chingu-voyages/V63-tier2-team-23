@@ -3,7 +3,7 @@ import { createClient } from "@/utils/supabase/server";
 import OpenAI from "openai";
 
 export type PromoActionState = {
-  error: "string" | null;
+  error: string | null;
   data: PromoData | null;
 };
 

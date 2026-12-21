@@ -79,7 +79,7 @@ export default function HomePage() {
                     className="rounded-small bg-primary p-3 text-label text-on-primary transition-colors duration-200 hover:bg-primary/90 active:bg-primary/80"
                     onClick={() => router.push("/signup")}
                   >
-                    Sign in with demo account
+                    Try with a demo account
                   </button>
                   <button
                     className="rounded-small border border-outline-variant bg-surface p-3 text-label text-primary transition-colors duration-200 hover:bg-surface-variant active:bg-surface-variant/80"
@@ -90,7 +90,7 @@ export default function HomePage() {
                 </div>
               </div>
               <p className="text-caption text-on-secondary">
-                Sample events and attendees, ready to explore with an demo account.
+                Sample events and attendees, ready to explore with a demo account.
               </p>
             </section>
             <section className="flex flex-col gap-4 desktop:w-0 desktop:grow">
@@ -342,7 +342,7 @@ export default function HomePage() {
               className="rounded-small bg-primary p-3 text-label text-on-primary transition-colors duration-200 hover:bg-primary/90 active:bg-primary/80 tablet:self-start"
               onClick={() => router.push("/signup")}
             >
-              Try with an demo account
+              Try with a demo account
             </button>
           </div>
         </section>

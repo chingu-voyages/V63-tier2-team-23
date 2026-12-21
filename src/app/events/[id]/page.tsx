@@ -2,7 +2,7 @@
 import Text from "@/components/Text/Text";
 import Button from "@/components/Button/Button";
 import Feedback from "@/components/Feedback/Feedback";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { deleteEvent } from "@/store/slice/event/action";
 import { eventsSelector } from "@/store/slice/event";
 import { useDispatch, useSelector } from "react-redux";
@@ -18,6 +18,7 @@ export default function EventDetailPage() {
   const [showDialog, setShowDialog] = useState(false);
   const router = useRouter();
   const { id } = useParams<{ id: string }>();
+  const [isNavigatingToEdit, startEditNavigation] = useTransition();
 
   useEffect(() => {
     if (!showDialog) return;
@@ -68,12 +69,15 @@ export default function EventDetailPage() {
           <div className="flex gap-3 desktop:w-96">
             <Button
               variant="primary"
+              disabled={isNavigatingToEdit}
               className="max-w-45 flex-1 desktop:self-center"
               onClick={() => {
-                router.push(`/events/edit/${id}`);
+                startEditNavigation(() => {
+                  router.push(`/events/edit/${id}`);
+                });
               }}
             >
-              Edit event
+              {isNavigatingToEdit ? "Editing..." : "Edit event"}
             </Button>
             <Button
               variant="secondary"

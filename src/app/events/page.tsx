@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useDispatch, useSelector } from "react-redux";
@@ -18,6 +18,7 @@ export default function EventListPage() {
   const { list, fetchEventsStatus } = useSelector(eventsSelector);
   const appDispatch = useDispatch<AppDispatch>();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isNavigatingToNew, startNavigation] = useTransition();
 
   useEffect(() => {
     void appDispatch(getEvents());
@@ -84,10 +85,15 @@ export default function EventListPage() {
                 <Button
                   variant="primary"
                   type="button"
+                  disabled={isNavigatingToNew}
                   className="h-13 w-full px-6 tablet:w-[198px]"
-                  onClick={() => router.push("/events/new")}
+                  onClick={() => {
+                    startNavigation(() => {
+                      router.push("/events/new");
+                    });
+                  }}
                 >
-                  Create event
+                  {isNavigatingToNew ? "Creating..." : "Create event"}
                 </Button>
               )}
           </div>

@@ -2,12 +2,10 @@ import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import { type SupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/types/database.types";
 
-import { authReducer } from "@/store/slice/auth";
 import { eventsReducer } from "@/store/slice/event";
 import { attendeeReducer } from "@/store/slice/attendee";
 
 const rootReducer = combineReducers({
-  auth: authReducer,
   events: eventsReducer,
   attendee: attendeeReducer,
 });

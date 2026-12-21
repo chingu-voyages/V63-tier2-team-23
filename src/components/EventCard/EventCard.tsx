@@ -73,7 +73,10 @@ export default function EventCard({
 
       {eventLocation && <Text className="text-on-surface-variant">{eventLocation}</Text>}
 
-      <Link href={to} className="text-primary">
+      <Link
+        href={to}
+        className="inline-flex w-fit items-center gap-1 self-start rounded-small px-2 py-1 text-primary transition-colors duration-200 hover:bg-primary/10 active:bg-primary/15"
+      >
         <Text type="label">View event {"→"}</Text>
       </Link>
     </div>

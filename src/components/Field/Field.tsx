@@ -1,4 +1,9 @@
-import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type {
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from "react";
 import Text from "@/components/Text/Text";
 
 type InputType = "text" | "password" | "date" | "time" | "email" | "number";
@@ -9,6 +14,7 @@ type FieldOwnProps = {
   error?: boolean;
   required?: boolean;
   className?: string; // Applied to the wrapper
+  endAdornment?: ReactNode;
 };
 
 type FieldProps =
@@ -82,6 +88,7 @@ export default function Field(props: FieldProps) {
     required = true,
     className,
     type = "text",
+    endAdornment,
     ...inputProps
   } = props;
 
@@ -92,13 +99,24 @@ export default function Field(props: FieldProps) {
           {label} {required ? "*" : "(optional)"}
         </Text>
       </label>
-      <input
-        {...inputProps}
-        id={id}
-        type={type}
-        required={required}
-        className={`${error ? "border-error" : "border-outline"} rounded-small border p-3 text-body text-on-surface outline-outline placeholder:text-on-surface-variant`}
-      />
+      <div className="relative">
+        <input
+          {...inputProps}
+          id={id}
+          type={type}
+          required={required}
+          className={`${
+            error ? "border-error" : "border-outline"
+          } w-full rounded-small border p-3 text-body text-on-surface outline-outline placeholder:text-on-surface-variant ${
+            endAdornment ? "pr-10" : ""
+          }`}
+        />
+        {endAdornment && (
+          <span className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center">
+            {endAdornment}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

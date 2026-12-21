@@ -23,6 +23,12 @@ const mockAttendee = {
   name: "Alex Morgan",
   email: "alex@example.com",
   status: "registered" as const,
+  location: "Lagos, Nigeria",
+  age_range: "25_34" as const,
+  industry: "technology" as const,
+  referral_source: "social_media" as const,
+  first_time_attendee: false,
+  checked_in_at: null,
 };
 
 function setup() {
@@ -91,12 +97,15 @@ describe("EditAttendeePage", () => {
 
     expect(await screen.findByDisplayValue("Alex Morgan")).toBeInTheDocument();
     expect(screen.getByDisplayValue("alex@example.com")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Lagos, Nigeria")).toBeInTheDocument();
+    expect(screen.getByLabelText(/Age range/)).toHaveValue("25_34");
+    expect(screen.getByLabelText(/Industry/)).toHaveValue("technology");
+    expect(screen.getByLabelText(/How did you hear about us\?/)).toHaveValue("social_media");
+    expect(screen.getByLabelText("First-time attendee")).not.toBeChecked();
 
     expect(screen.getByText("Registration ID: REG-001")).toBeInTheDocument();
     expect(screen.queryByLabelText("Registration ID")).not.toBeInTheDocument();
-
     expect(screen.queryByText("Update the attendee's details below.")).not.toBeInTheDocument();
-
     expect(from).toHaveBeenCalledWith("attendees");
   });
 
@@ -108,6 +117,7 @@ describe("EditAttendeePage", () => {
 
     const nameInput = await screen.findByDisplayValue("Alex Morgan");
     const emailInput = screen.getByDisplayValue("alex@example.com");
+    const locationInput = screen.getByDisplayValue("Lagos, Nigeria");
 
     await user.clear(nameInput);
     await user.type(nameInput, "Updated Name");
@@ -115,17 +125,29 @@ describe("EditAttendeePage", () => {
     await user.clear(emailInput);
     await user.type(emailInput, "updated@example.com");
 
+    await user.clear(locationInput);
+    await user.type(locationInput, "Abuja, Nigeria");
+
+    await user.selectOptions(screen.getByLabelText(/Age range/), "35_44");
+    await user.selectOptions(screen.getByLabelText(/Industry/), "finance");
+    await user.selectOptions(screen.getByLabelText(/How did you hear about us\?/), "referral");
+    await user.click(screen.getByLabelText("First-time attendee"));
+
     await user.click(screen.getByRole("button", { name: "Save changes" }));
 
     await waitFor(() => {
       expect(update).toHaveBeenCalledWith({
         name: "Updated Name",
         email: "updated@example.com",
+        location: "Abuja, Nigeria",
+        age_range: "35_44",
+        industry: "finance",
+        referral_source: "referral",
+        first_time_attendee: true,
       });
 
       expect(updateQuery.eq).toHaveBeenNthCalledWith(1, "event_id", "event-123");
       expect(updateQuery.eq).toHaveBeenNthCalledWith(2, "registration_id", "001");
-
       expect(push).toHaveBeenCalledWith("/events/event-123/attendees");
     });
   });
@@ -144,11 +166,8 @@ describe("EditAttendeePage", () => {
     await user.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(await screen.findByText("Discard unsaved changes?")).toBeInTheDocument();
-
     expect(screen.getByRole("button", { name: "Keep editing" })).toBeInTheDocument();
-
     expect(screen.getByRole("button", { name: "Discard changes" })).toBeInTheDocument();
-
     expect(push).not.toHaveBeenCalled();
   });
 
@@ -164,11 +183,9 @@ describe("EditAttendeePage", () => {
     await user.type(nameInput, "Changed Name");
 
     await user.click(screen.getByRole("button", { name: "Cancel" }));
-
     await user.click(await screen.findByRole("button", { name: "Keep editing" }));
 
     expect(screen.queryByText("Discard unsaved changes?")).not.toBeInTheDocument();
-
     expect(push).not.toHaveBeenCalled();
   });
 
@@ -184,7 +201,6 @@ describe("EditAttendeePage", () => {
     await user.type(nameInput, "Changed Name");
 
     await user.click(screen.getByRole("button", { name: "Cancel" }));
-
     await user.click(await screen.findByRole("button", { name: "Discard changes" }));
 
     expect(push).toHaveBeenCalledWith("/events/event-123/attendees");

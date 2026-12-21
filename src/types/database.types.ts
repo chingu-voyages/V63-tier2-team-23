@@ -25,32 +25,50 @@ export type Database = {
     Tables: {
       attendees: {
         Row: {
+          age_range: Database["public"]["Enums"]["attendee_age_range"] | null;
+          checked_in_at: string | null;
           created_at: string;
           email: string | null;
           event_id: string;
+          first_time_attendee: boolean | null;
           id: number;
+          industry: Database["public"]["Enums"]["attendee_industry"] | null;
+          location: string | null;
           name: string;
+          referral_source: Database["public"]["Enums"]["attendee_referral_source"] | null;
           registration_id: string | null;
           registration_number: number;
           status: Database["public"]["Enums"]["attendee_status"];
         };
         ComputedFields: never;
         Insert: {
+          age_range?: Database["public"]["Enums"]["attendee_age_range"] | null;
+          checked_in_at?: string | null;
           created_at?: string;
           email?: string | null;
           event_id: string;
+          first_time_attendee?: boolean | null;
           id?: never;
+          industry?: Database["public"]["Enums"]["attendee_industry"] | null;
+          location?: string | null;
           name: string;
+          referral_source?: Database["public"]["Enums"]["attendee_referral_source"] | null;
           registration_id?: never;
           registration_number?: number;
           status?: Database["public"]["Enums"]["attendee_status"];
         };
         Update: {
+          age_range?: Database["public"]["Enums"]["attendee_age_range"] | null;
+          checked_in_at?: string | null;
           created_at?: string;
           email?: string | null;
           event_id?: string;
+          first_time_attendee?: boolean | null;
           id?: never;
+          industry?: Database["public"]["Enums"]["attendee_industry"] | null;
+          location?: string | null;
           name?: string;
+          referral_source?: Database["public"]["Enums"]["attendee_referral_source"] | null;
           registration_id?: never;
           registration_number?: number;
           status?: Database["public"]["Enums"]["attendee_status"];
@@ -60,6 +78,39 @@ export type Database = {
             foreignKeyName: "attendees_event_id_fkey";
             columns: ["event_id"];
             isOneToOne: false;
+            referencedRelation: "events";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      event_summaries: {
+        Row: {
+          created_at: string;
+          event_id: string;
+          id: string;
+          metrics_snapshot: NonNullable<Json>;
+          summary: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          event_id: string;
+          id?: string;
+          metrics_snapshot: NonNullable<Json>;
+          summary: string;
+        };
+        Update: {
+          created_at?: string;
+          event_id?: string;
+          id?: string;
+          metrics_snapshot?: NonNullable<Json>;
+          summary?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "event_summaries_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: true;
             referencedRelation: "events";
             referencedColumns: ["id"];
           },
@@ -111,6 +162,45 @@ export type Database = {
         };
         Relationships: [];
       };
+      promos: {
+        Row: {
+          body: string;
+          caption: string;
+          created_at: string;
+          event_id: string;
+          id: string;
+          request_message: string;
+          subject: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          caption: string;
+          created_at?: string;
+          event_id: string;
+          id?: string;
+          request_message: string;
+          subject: string;
+        };
+        Update: {
+          body?: string;
+          caption?: string;
+          created_at?: string;
+          event_id?: string;
+          id?: string;
+          request_message?: string;
+          subject?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "promos_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: true;
+            referencedRelation: "events";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -119,6 +209,17 @@ export type Database = {
       [_ in never]: never;
     };
     Enums: {
+      attendee_age_range: "18_24" | "25_34" | "35_44" | "45_54" | "55_plus";
+      attendee_industry:
+        | "technology"
+        | "finance"
+        | "healthcare"
+        | "education"
+        | "media_marketing"
+        | "retail"
+        | "public_nonprofit"
+        | "other";
+      attendee_referral_source: "email" | "social_media" | "referral" | "website" | "other";
       attendee_status: "registered" | "cancelled";
       event_type: "in_person" | "online";
     };
@@ -235,6 +336,18 @@ export const Constants = {
   },
   public: {
     Enums: {
+      attendee_age_range: ["18_24", "25_34", "35_44", "45_54", "55_plus"],
+      attendee_industry: [
+        "technology",
+        "finance",
+        "healthcare",
+        "education",
+        "media_marketing",
+        "retail",
+        "public_nonprofit",
+        "other",
+      ],
+      attendee_referral_source: ["email", "social_media", "referral", "website", "other"],
       attendee_status: ["registered", "cancelled"],
       event_type: ["in_person", "online"],
     },

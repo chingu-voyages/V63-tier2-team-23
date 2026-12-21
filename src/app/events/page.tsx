@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useDispatch, useSelector } from "react-redux";
@@ -8,43 +8,27 @@ import Button from "@/components/Button/Button";
 import Text from "@/components/Text/Text";
 import EventCard from "@/components/EventCard/EventCard";
 import type { AppDispatch } from "@/store";
-import { authSelector } from "@/store/slice/auth";
-import { logOut } from "@/store/slice/auth/actions";
+import { logoutAction } from "@/app/actions/auth";
 import { eventsSelector } from "@/store/slice/event";
 import { getEvents } from "@/store/slice/event/action";
 import { formatDate, formatTime } from "@/utils/datetime";
 
 export default function EventListPage() {
   const router = useRouter();
-  const { status, initialized, user } = useSelector(authSelector);
   const { list, fetchEventsStatus } = useSelector(eventsSelector);
   const appDispatch = useDispatch<AppDispatch>();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-
-  const isAuthenticated = status === "authenticated" || (status === "loading" && user !== null);
-
-  useEffect(() => {
-    if (initialized && status === "unauthenticated" && !isLoggingOut) {
-      router.replace("/login");
-    }
-  }, [initialized, isLoggingOut, router, status]);
+  const [isNavigatingToNew, startNavigation] = useTransition();
 
   useEffect(() => {
-    if (initialized && status === "authenticated") {
-      void appDispatch(getEvents());
-    }
-  }, [appDispatch, initialized, status]);
-
-  if (!initialized || !isAuthenticated) {
-    return null;
-  }
+    void appDispatch(getEvents());
+  }, [appDispatch]);
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
 
     try {
-      await appDispatch(logOut()).unwrap();
-      router.replace("/");
+      await logoutAction();
     } catch {
       setIsLoggingOut(false);
     }
@@ -59,7 +43,11 @@ export default function EventListPage() {
           </Text>
 
           <nav aria-label="Main navigation" className="flex items-center gap-8">
-            <Link href="/events" aria-current="page" className="text-label text-on-surface-variant">
+            <Link
+              href="/events"
+              aria-current="page"
+              className="inline-flex w-fit items-center rounded-small px-2 py-1 text-label text-on-surface-variant transition-colors duration-200 hover:bg-surface-variant hover:text-on-surface active:bg-surface-variant/80"
+            >
               My events
             </Link>
 
@@ -67,7 +55,7 @@ export default function EventListPage() {
               variant="text"
               type="button"
               onClick={handleLogout}
-              disabled={status === "loading" || isLoggingOut}
+              disabled={isLoggingOut}
               className="bg-transparent p-0! text-on-surface-variant disabled:opacity-60"
             >
               {isLoggingOut ? "Logging out..." : "Log out"}
@@ -101,10 +89,15 @@ export default function EventListPage() {
                 <Button
                   variant="primary"
                   type="button"
+                  disabled={isNavigatingToNew}
                   className="h-13 w-full px-6 tablet:w-[198px]"
-                  onClick={() => router.push("/events/new")}
+                  onClick={() => {
+                    startNavigation(() => {
+                      router.push("/events/new");
+                    });
+                  }}
                 >
-                  Create event
+                  {isNavigatingToNew ? "Creating..." : "Create event"}
                 </Button>
               )}
           </div>

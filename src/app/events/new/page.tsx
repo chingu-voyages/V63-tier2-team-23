@@ -1,6 +1,5 @@
 "use client";
 import { AppDispatch } from "@/store";
-import { authSelector } from "@/store/slice/auth";
 import { eventsSelector, CreateEvent } from "@/store/slice/event";
 import { createEvent } from "@/store/slice/event/action";
 import { SubmitEvent, useEffect, useState } from "react";
@@ -25,7 +24,6 @@ type ErrorState = {
 
 export default function CreateEventPage() {
   const events = useSelector(eventsSelector);
-  const { initialized, status } = useSelector(authSelector);
   const appDispatch = useDispatch<AppDispatch>();
   const [eventType, setEventType] = useState("Online");
   const [errors, setErrors] = useState<ErrorState>({
@@ -50,15 +48,6 @@ export default function CreateEventPage() {
       document.body.style.overflow = prevOverflow;
     };
   }, [showDialog]);
-
-  if (!initialized) {
-    return null;
-  }
-
-  if (status === "unauthenticated") {
-    router.replace("/login");
-    return null;
-  }
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();

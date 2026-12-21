@@ -1,9 +1,8 @@
 import EventListPage from "@/app/events/page";
-import { screen, waitFor } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { createMockSupabaseClient, render as renderWithStoreProvider } from "@/test/test-utils";
 import { makeStore } from "@/store";
-import { sessionChanged } from "@/store/slice/auth";
 import type { AuthUser } from "@supabase/supabase-js";
 
 const mockUser = {
@@ -64,33 +63,9 @@ beforeEach(() => {
   }) as ReturnType<typeof createMockSupabaseClient>;
 
   store = makeStore(supabaseClient);
-  store.dispatch(sessionChanged(null));
 });
 
 describe("EventListPage", () => {
-  describe("authentication", () => {
-    it("redirects unauthenticated users to login without rendering protected content", async () => {
-      renderWithStoreProvider(<EventListPage />, { store });
-
-      await waitFor(() => {
-        expect(replace).toHaveBeenCalledWith("/login");
-      });
-
-      expect(screen.queryByRole("heading", { name: "My events" })).not.toBeInTheDocument();
-    });
-
-    it("does not render protected content while checking the session", () => {
-      const loadingStore = makeStore(supabaseClient);
-
-      const { container } = renderWithStoreProvider(<EventListPage />, {
-        store: loadingStore,
-      });
-
-      expect(container).toBeEmptyDOMElement();
-      expect(screen.queryByRole("heading", { name: "My events" })).not.toBeInTheDocument();
-    });
-  });
-
   describe("events list", () => {
     it("loads and displays the authenticated user's events", async () => {
       const select = vi.fn().mockResolvedValue({
@@ -100,8 +75,6 @@ describe("EventListPage", () => {
       });
 
       mockFrom.mockReturnValue({ select });
-
-      store.dispatch(sessionChanged(mockUser));
 
       renderWithStoreProvider(<EventListPage />, { store });
 
@@ -117,8 +90,6 @@ describe("EventListPage", () => {
     });
 
     it("shows the empty state when the user has no events", async () => {
-      store.dispatch(sessionChanged(mockUser));
-
       renderWithStoreProvider(<EventListPage />, { store });
 
       expect(await screen.findByText("Your first event starts here.")).toBeInTheDocument();
@@ -128,8 +99,6 @@ describe("EventListPage", () => {
 
     it("navigates to the create event page from the empty state", async () => {
       const user = userEvent.setup();
-
-      store.dispatch(sessionChanged(mockUser));
 
       renderWithStoreProvider(<EventListPage />, { store });
 
@@ -159,7 +128,6 @@ describe("EventListPage", () => {
       mockFrom.mockReturnValue({ select });
 
       const user = userEvent.setup();
-      store.dispatch(sessionChanged(mockUser));
 
       renderWithStoreProvider(<EventListPage />, { store });
 
@@ -170,26 +138,6 @@ describe("EventListPage", () => {
       expect(await screen.findByText("Your first event starts here.")).toBeInTheDocument();
 
       expect(select).toHaveBeenCalledTimes(2);
-    });
-  });
-
-  describe("signOut", () => {
-    it("redirects to the home page after successful signOut", async () => {
-      const user = userEvent.setup();
-
-      store.dispatch(sessionChanged(mockUser));
-
-      renderWithStoreProvider(<EventListPage />, { store });
-
-      const logOutButton = screen.getByRole("button", {
-        name: "Log out",
-      });
-
-      await user.click(logOutButton);
-
-      await waitFor(() => {
-        expect(replace).toHaveBeenCalledWith("/");
-      });
     });
   });
 });

@@ -2,12 +2,16 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import { type Attendee, type InsertAttendee, UpdateAttendee } from "@/store/slice/attendee/index";
 import { type ThunkExtras } from "@/store";
 
+export type AttendeeAsyncError = {
+  message: string;
+};
+
 export const getAttendees = createAsyncThunk<
   Attendee[],
   {
     event_id: Attendee["event_id"];
   },
-  ThunkExtras & { rejectValue: Error }
+  ThunkExtras & { rejectValue: AttendeeAsyncError }
 >(
   "attendee/getAttendees",
   async ({ event_id }, { extra: { supabaseClient }, rejectWithValue, fulfillWithValue }) => {
@@ -16,7 +20,7 @@ export const getAttendees = createAsyncThunk<
     if (response.status == 200) {
       return fulfillWithValue(response.data!);
     } else {
-      return rejectWithValue(new Error(response.error!.message));
+      return rejectWithValue({ message: response.error!.message });
     }
   },
 );
@@ -24,30 +28,32 @@ export const getAttendees = createAsyncThunk<
 export const addAttendee = createAsyncThunk<
   void,
   InsertAttendee,
-  ThunkExtras & { rejectValue: Error }
->("attendee/addAttendee", async ({ event_id, email, name }, { extra: { supabaseClient } }) => {
-  const response = await supabaseClient.from("attendees").insert({
-    event_id,
-    email,
-    name,
-  });
+  ThunkExtras & { rejectValue: AttendeeAsyncError }
+>(
+  "attendee/addAttendee",
+  async (attendeePayload, { extra: { supabaseClient }, rejectWithValue }) => {
+    const response = await supabaseClient.from("attendees").insert(attendeePayload);
 
-  if (response.status === 201) {
-    return;
-  } else {
-    throw response.error!;
-  }
-});
+    if (response.status === 201) {
+      return;
+    } else {
+      return rejectWithValue({ message: response.error!.message });
+    }
+  },
+);
 
 export const updateAttendee = createAsyncThunk<
   void,
   UpdateAttendee,
   ThunkExtras & {
-    rejectValue: Error;
+    rejectValue: AttendeeAsyncError;
   }
 >(
   "attendee/updateAttendee",
-  async ({ registration_id, event_id, ...body }, { extra: { supabaseClient } }) => {
+  async (
+    { registration_id, event_id, ...body },
+    { extra: { supabaseClient }, rejectWithValue },
+  ) => {
     const response = await supabaseClient
       .from("attendees")
       .update({ ...body })
@@ -57,7 +63,7 @@ export const updateAttendee = createAsyncThunk<
     if (response.status === 204) {
       return;
     } else {
-      throw response.error!;
+      return rejectWithValue({ message: response.error!.message });
     }
   },
 );
@@ -69,11 +75,11 @@ export const getAttendeeByRegId = createAsyncThunk<
     event_id: string;
   },
   ThunkExtras & {
-    rejectValue: Error;
+    rejectValue: AttendeeAsyncError;
   }
 >(
   "attendee/getAttendeeByRegId",
-  async ({ registration_id, event_id }, { extra: { supabaseClient } }) => {
+  async ({ registration_id, event_id }, { extra: { supabaseClient }, rejectWithValue }) => {
     const response = await supabaseClient
       .from("attendees")
       .select()
@@ -84,7 +90,7 @@ export const getAttendeeByRegId = createAsyncThunk<
     if (response.status === 200) {
       return response.data! as Attendee;
     } else {
-      throw response.error!;
+      return rejectWithValue({ message: response.error!.message });
     }
   },
 );

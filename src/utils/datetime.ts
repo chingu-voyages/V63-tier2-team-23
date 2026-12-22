@@ -1,10 +1,11 @@
 export function formatDate(date: string) {
-  return new Intl.DateTimeFormat("en", {
-    weekday: "short",
+  const formattedDate = new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
-    month: "short",
+    month: "long",
     year: "numeric",
-  }).format(new Date(`${date}T00:00:00`));
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+  return formattedDate;
 }
 
 export function formatTime(time: string) {

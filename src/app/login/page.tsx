@@ -9,6 +9,8 @@ import { loginAction, type AuthActionState } from "@/app/actions/auth";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 
+export const dynamic = "force-dynamic";
+
 const initialState: AuthActionState = { error: null, message: null };
 
 export default function LoginPage() {

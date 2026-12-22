@@ -18,9 +18,19 @@ export default function PromoForm({
 }) {
   const [state, formAction, isPending] = useActionState(createPromoAction, initialPromoState);
   const [requestMessage, setRequestMessage] = useState(initialPromo?.request_message ?? "");
+  const [copiedField, setCopiedField] = useState<"subject" | "body" | "caption" | null>(null);
 
   const promo = state.data ?? initialPromo;
   const error = state.data ? state.error : (state.error ?? initialError);
+
+  async function copyPromoContent(field: "subject" | "body" | "caption", content: string) {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopiedField(field);
+    } catch {
+      setCopiedField(null);
+    }
+  }
 
   const buttonLabel = isPending ? "Generating..." : promo ? "Generate again" : "Generate";
   return (
@@ -57,6 +67,13 @@ export default function PromoForm({
 
       {promo && (
         <>
+          {copiedField && (
+            <p className="bg-success-container p-4 text-label text-success desktop:col-span-2">
+              ✓{" "}
+              {copiedField === "subject" ? "Subject" : copiedField === "body" ? "Body" : "Caption"}{" "}
+              copied.
+            </p>
+          )}
           <div className="flex flex-col gap-3 rounded-medium border border-outline-variant bg-surface p-6 shadow-card desktop:col-span-2 desktop:col-start-1">
             <p className="text-subheadline text-on-surface">Email subject</p>
             <p className="text-body text-on-surface-variant">{promo.subject}</p>
@@ -64,7 +81,7 @@ export default function PromoForm({
             <button
               type="button"
               className="self-start rounded-small border border-outline-variant bg-surface p-3 text-label text-primary transition-colors hover:bg-surface-variant"
-              onClick={() => navigator.clipboard.writeText(promo.subject)}
+              onClick={() => void copyPromoContent("subject", promo.subject)}
             >
               Copy
             </button>
@@ -77,7 +94,7 @@ export default function PromoForm({
             <button
               type="button"
               className="self-start rounded-small border border-outline-variant bg-surface p-3 text-label text-primary transition-colors hover:bg-surface-variant"
-              onClick={() => navigator.clipboard.writeText(promo.body)}
+              onClick={() => void copyPromoContent("body", promo.body)}
             >
               Copy
             </button>
@@ -90,7 +107,7 @@ export default function PromoForm({
             <button
               type="button"
               className="self-start rounded-small border border-outline-variant bg-surface p-3 text-label text-primary transition-colors hover:bg-surface-variant"
-              onClick={() => navigator.clipboard.writeText(promo.caption)}
+              onClick={() => void copyPromoContent("caption", promo.caption)}
             >
               Copy
             </button>

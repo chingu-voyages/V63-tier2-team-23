@@ -9,15 +9,9 @@ export type AuthActionState = {
   message: string | null;
 };
 
-export async function loginAction(
-  _previousState: AuthActionState,
-  formData: FormData,
-): Promise<AuthActionState> {
+async function signInWithCredentials(email: string, password: string): Promise<AuthActionState> {
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
-    email: String(formData.get("email") ?? ""),
-    password: String(formData.get("password") ?? ""),
-  });
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
     return {
@@ -28,6 +22,24 @@ export async function loginAction(
 
   revalidatePath("/", "layout");
   redirect("/events");
+}
+
+export async function loginAction(
+  _previousState: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  return signInWithCredentials(
+    String(formData.get("email") ?? ""),
+    String(formData.get("password") ?? ""),
+  );
+}
+
+export async function demoLoginAction(_formData: FormData): Promise<void> {
+  const result = await signInWithCredentials("demo@example.com", "password");
+
+  if (result.error) {
+    throw new Error("Unable to sign in to the demo account.");
+  }
 }
 
 export async function signupAction(

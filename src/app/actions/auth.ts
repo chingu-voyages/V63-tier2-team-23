@@ -34,7 +34,7 @@ export async function loginAction(
   );
 }
 
-export async function demoLoginAction(_formData: FormData): Promise<void> {
+export async function demoLoginAction(): Promise<void> {
   const result = await signInWithCredentials("demo@example.com", "password");
 
   if (result.error) {

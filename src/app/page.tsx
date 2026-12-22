@@ -3,6 +3,7 @@ import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBars, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { useRouter } from "next/navigation";
+import { demoLoginAction } from "@/app/actions/auth";
 
 export default function HomePage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -75,12 +76,14 @@ export default function HomePage() {
               </p>
               <div className="flex flex-col gap-3 tablet:flex-row">
                 <div className="flex flex-col gap-3 tablet:flex-row">
-                  <button
-                    className="cursor-pointer rounded-small bg-primary p-3 text-label text-on-primary transition-colors duration-200 hover:bg-primary/90 active:bg-primary/80"
-                    onClick={() => router.push("/signup")}
-                  >
-                    Try with a demo account
-                  </button>
+                  <form action={demoLoginAction}>
+                    <button
+                      type="submit"
+                      className="cursor-pointer rounded-small bg-primary p-3 text-label text-on-primary transition-colors duration-200 hover:bg-primary/90 active:bg-primary/80"
+                    >
+                      Try with a demo account
+                    </button>
+                  </form>
                   <button
                     className="rounded-small border border-outline-variant bg-surface p-3 text-label text-primary transition-colors duration-200 hover:bg-surface-variant active:bg-surface-variant/80"
                     onClick={() => router.push("/login")}
@@ -338,12 +341,14 @@ export default function HomePage() {
             <p className="text-body text-on-secondary">
               Explore the whole workflow with events and attendees already in place.
             </p>
-            <button
-              className="rounded-small bg-primary p-3 text-label text-on-primary transition-colors duration-200 hover:bg-primary/90 active:bg-primary/80 tablet:self-start"
-              onClick={() => router.push("/signup")}
-            >
-              Try with a demo account
-            </button>
+            <form action={demoLoginAction} className="tablet:self-start">
+              <button
+                type="submit"
+                className="rounded-small bg-primary p-3 text-label text-on-primary transition-colors duration-200 hover:bg-primary/90 active:bg-primary/80"
+              >
+                Try with a demo account
+              </button>
+            </form>
           </div>
         </section>
         <section className="p-6 tablet:p-12">

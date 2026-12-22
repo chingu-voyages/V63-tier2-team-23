@@ -7,31 +7,33 @@ export type PromoActionState = {
   data: PromoData | null;
 };
 
-type PromoData = {
+export type PromoData = {
   subject: string;
   body: string;
   caption: string;
   request_message: string;
 };
 
-export async function createPromoAction(_previousState: PromoActionState, formData: FormData) {
+async function generateAndSavePromo(
+  event_id: string,
+  request_message: string,
+): Promise<PromoActionState> {
   const supabase = await createClient();
+  const { data: event, error: eventError } = await supabase
+    .from("events")
+    .select("*")
+    .eq("id", event_id)
+    .single();
 
-  const request_message = formData.get("request_message")! as string;
-  const event_id = formData.get("event_id")! as string;
-
-  const { data: event } = await supabase.from("events").select("*").eq("id", event_id).single();
+  if (eventError || !event) {
+    return { error: "Unable to load this event.", data: null };
+  }
 
   const apiKey = process.env.OPENROUTER_API_KEY;
 
   if (!apiKey) {
-    throw new Error("Add OPENROUTER_API_KEY");
+    return { error: "Promo generation is not configured.", data: null };
   }
-
-  const openai = new OpenAI({
-    apiKey,
-    baseURL: "https://openrouter.ai/api/v1",
-  });
 
   const prompt = `
         Create promotional content using the event details below.
@@ -56,39 +58,92 @@ Return exactly one JSON object with these three string properties:
 - "body": the promotional email body
 - "caption": a short social media caption
     `;
-  const response = await openai.chat.completions.create({
-    model: "openrouter/free",
-    response_format: { type: "json_object" },
-    messages: [
-      {
-        role: "system",
-        content:
-          "Generate event promotional copy. Return only a JSON object with subject, body, and caption string properties.",
-      },
-      { role: "user", content: prompt },
-    ],
-  });
+  try {
+    const openai = new OpenAI({
+      apiKey,
+      baseURL: "https://openrouter.ai/api/v1",
+    });
+    const response = await openai.chat.completions.create({
+      model: "openrouter/free",
+      response_format: { type: "json_object" },
+      messages: [
+        {
+          role: "system",
+          content:
+            "Generate event promotional copy. Return only a JSON object with subject, body, and caption string properties.",
+        },
+        { role: "user", content: prompt },
+      ],
+    });
 
-  const content = response.choices[0]?.message.content;
-  if (!content) {
-    throw new Error("OpenRouter error");
+    const content = response.choices[0]?.message.content;
+    if (!content) {
+      return { error: "Promo generation returned no content.", data: null };
+    }
+
+    const parsedContent = JSON.parse(content) as Partial<PromoData>;
+    if (
+      typeof parsedContent.subject !== "string" ||
+      typeof parsedContent.body !== "string" ||
+      typeof parsedContent.caption !== "string" ||
+      !parsedContent.subject.trim() ||
+      !parsedContent.body.trim() ||
+      !parsedContent.caption.trim()
+    ) {
+      return { error: "Promo generation returned incomplete content.", data: null };
+    }
+
+    const { data, error } = await supabase
+      .from("promos")
+      .upsert(
+        {
+          body: parsedContent.body,
+          caption: parsedContent.caption,
+          request_message,
+          subject: parsedContent.subject,
+          event_id,
+        },
+        { onConflict: "event_id" },
+      )
+      .select("subject, body, caption, request_message")
+      .single();
+
+    if (error || !data) {
+      return { error: "Unable to save the generated promo.", data: null };
+    }
+
+    return { error: null, data };
+  } catch {
+    return { error: "Unable to generate the promo. Please try again.", data: null };
+  }
+}
+
+export async function getOrCreatePromo(event_id: string): Promise<PromoActionState> {
+  const supabase = await createClient();
+  const { data: promo, error } = await supabase
+    .from("promos")
+    .select("subject, body, caption, request_message")
+    .eq("event_id", event_id)
+    .maybeSingle();
+
+  if (error) {
+    return { error: "Unable to load the event promo.", data: null };
   }
 
-  const parsedContent = JSON.parse(content) as PromoData;
-  console.log(parsedContent);
+  if (promo) {
+    return { error: null, data: promo };
+  }
 
-  await supabase.from("promos").upsert(
-    {
-      body: parsedContent.body,
-      caption: parsedContent.caption,
-      request_message: request_message,
-      subject: parsedContent.subject,
-      event_id: event_id,
-    },
-    {
-      onConflict: "event_id",
-    },
-  );
+  return generateAndSavePromo(event_id, "");
+}
 
-  return { error: null, data: { ...parsedContent, request_message } as PromoData };
+export async function createPromoAction(_previousState: PromoActionState, formData: FormData) {
+  const event_id = String(formData.get("event_id") ?? "");
+  const request_message = String(formData.get("request_message") ?? "");
+
+  if (!event_id) {
+    return { error: "Missing event.", data: null };
+  }
+
+  return generateAndSavePromo(event_id, request_message);
 }

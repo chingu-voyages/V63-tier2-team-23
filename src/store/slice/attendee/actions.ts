@@ -42,6 +42,27 @@ export const addAttendee = createAsyncThunk<
   },
 );
 
+export const addAttendeesBulk = createAsyncThunk<
+  void,
+  { event_id: string; attendees: Omit<InsertAttendee, "event_id">[] },
+  ThunkExtras & { rejectValue: AttendeeAsyncError }
+>(
+  "attendee/addAttendeesBulk",
+  async ({ event_id, attendees }, { extra: { supabaseClient }, rejectWithValue }) => {
+    const response = await supabaseClient
+      .from("attendees")
+      .insert(attendees.map((attendee) => ({ ...attendee, event_id })));
+
+    if (response.status === 201) {
+      return;
+    }
+
+    return rejectWithValue({
+      message: response.error?.message ?? "Failed to import attendees.",
+    });
+  },
+);
+
 export const updateAttendee = createAsyncThunk<
   void,
   UpdateAttendee,
@@ -60,11 +81,13 @@ export const updateAttendee = createAsyncThunk<
       .eq("event_id", event_id!)
       .eq("registration_id", registration_id!);
 
-    if (response.status === 204) {
+    if (!response.error && response.status >= 200 && response.status < 300) {
       return;
-    } else {
-      return rejectWithValue({ message: response.error!.message });
     }
+
+    return rejectWithValue({
+      message: response.error?.message ?? "Failed to update the attendee registration.",
+    });
   },
 );
 

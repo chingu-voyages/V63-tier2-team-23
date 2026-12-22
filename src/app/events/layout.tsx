@@ -1,18 +1,26 @@
 import type { ReactNode } from "react";
+import { Suspense } from "react";
 import { connection } from "next/server";
-import { redirect } from "next/navigation";
-import { createClient } from "@/utils/supabase/server";
+import { redirectUnauthenticatedUser } from "@/utils/supabase/auth-redirect";
 
 export const instant = false;
 
-export default async function EventsLayout({ children }: { children: ReactNode }) {
+export default function EventsLayout({ children }: { children: ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <div role="status" className="p-6 text-body text-on-surface-variant">
+          Checking your session...
+        </div>
+      }
+    >
+      <AuthenticatedEvents>{children}</AuthenticatedEvents>
+    </Suspense>
+  );
+}
+
+async function AuthenticatedEvents({ children }: { children: ReactNode }) {
   await connection();
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-
-  if (error || !data.user) {
-    redirect("/login");
-  }
-
+  await redirectUnauthenticatedUser();
   return children;
 }

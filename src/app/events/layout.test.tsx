@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Suspense } from "react";
+import { redirectUnauthenticatedUser } from "@/utils/supabase/auth-redirect";
 
 const mocks = vi.hoisted(() => ({
   createClient: vi.fn(),
@@ -26,16 +28,22 @@ beforeEach(() => {
 });
 
 describe("EventsLayout", () => {
-  it("renders children for an authenticated user", async () => {
+  it("places event content behind a session-loading suspense boundary", () => {
+    const layout = EventsLayout({ children: "event content" });
+
+    expect(layout.type).toBe(Suspense);
+    expect(layout.props.fallback).toBeDefined();
+  });
+
+  it("allows authenticated users through the route guard", async () => {
     mocks.createClient.mockResolvedValue({
       auth: {
         getUser: vi.fn().mockResolvedValue({ data: { user: { id: "user-1" } }, error: null }),
       },
     });
 
-    const result = await EventsLayout({ children: "event content" });
+    await redirectUnauthenticatedUser();
 
-    expect(result).toBe("event content");
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
@@ -43,9 +51,10 @@ describe("EventsLayout", () => {
     mocks.createClient.mockResolvedValue({
       auth: { getUser: vi.fn().mockResolvedValue({ data: { user: null }, error: null }) },
     });
+    mocks.redirect.mockImplementation((destination: string) => {
+      throw new Error(destination);
+    });
 
-    await EventsLayout({ children: "event content" });
-
-    expect(mocks.redirect).toHaveBeenCalledWith("/login");
+    await expect(redirectUnauthenticatedUser()).rejects.toThrow("/login");
   });
 });

@@ -1,38 +1,32 @@
-# voyage-tasks
+# Event Planner App
 
-Your project's `readme` is as important to success as your code. For
-this reason you should put as much care into its creation and maintenance
-as you would any other component of the application.
+Event Planner is a web app that helps organizers manage an event from first idea to final results in one place. Create an event, manage the attendee list, generate promotional copy with AI, check people in on the day, and review attendance results with an AI-written summary once the event ends.
 
-If you are unsure of what should go into the `readme` let this article,
-written by an experienced Chingu, be your starting point -
-[Keys to a well written README](https://tinyurl.com/yk3wubft).
+**[Live app](http://event-planner-app-team23.netlify.app/)**
 
-And before we go there's "one more thing"! Once you decide what to include
-in your `readme` feel free to replace the text we've provided here.
+## Features
 
-> Own it & Make it your Own!
+- **Event management:** create, edit and delete events (title, description, date, start and end time, in-person or online, location or meeting link, optional capacity).
+- **Attendee management:** add, edit, cancel and reinstate registrations, search by name or registration ID, and record optional audience details (how they heard about the event, age range, industry, location, first-time attendee).
+- **AI promo copy:** describe what you want and get an email subject, email body and social media caption drafted from your event details. Copy each part with one click.
+- **Check-in:** find an attendee, check them in with one tap, undo a mistake, and follow a live counter. Nobody is checked in twice.
+- **Results and AI summary:** after the event ends, see active registrations, check-ins, no-shows, attendance rate, capacity and fill rate, plus an AI-written summary of how the event performed.
 
-## Team Documents
+## Tech stack
 
-You may find these helpful as you work together to organize your project.
+| Area              | Tools                                   |
+| ----------------- | --------------------------------------- |
+| Framework         | Next.js (App Router), React, TypeScript |
+| State management  | Redux Toolkit                           |
+| Database and auth | Supabase                                |
+| AI                | OpenAI, OpenRouter                      |
+| Styling           | TailwindCSS                             |
+| Testing           | Vitest, React Testing Library           |
+| Design            | Figma                                   |
+| Hosting           | Netlify                                 |
+| CI/CD             | GitHub Actions                          |
 
-- [Team Project Ideas](./docs/team_project_ideas.md)
-- [Team Decision Log](./docs/team_decision_log.md)
-
-Meeting Agenda templates (located in the `/docs` directory in this repo):
-
-- Meeting - Voyage Kickoff --> ./docs/meeting-voyage_kickoff.docx
-- Meeting - App Vision & Feature Planning --> ./docs/meeting-vision_and_feature_planning.docx
-- Meeting - Sprint Retrospective, Review, and Planning --> ./docs/meeting-sprint_retrospective_review_and_planning.docx
-- Meeting - Sprint Open Topic Session --> ./docs/meeting-sprint_open_topic_session.docx
-
-## Our Team
-
-Everyone on your team should add their name along with a link to their GitHub
-& optionally their LinkedIn profiles below. Do this in Sprint #1 to validate
-your repo access and to practice PR'ing with your team _before_ you start
-coding!
+## Team
 
 - Emmanuel Oduntan: [GitHub](https://github.com/oduntane) / [LinkedIn](https://linkedin.com/in/oduntane)
 - Stephen Geoffrey #2: [GitHub](https://github.com/Stephen9883002) / [LinkedIn](https://www.linkedin.com/in/stephen-geoffrey)
